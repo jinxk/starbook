@@ -127,12 +127,14 @@ typedef ParentToday = ({
   Map<String, int> tickedDays,
   HabitPrefs habits,
   List<OwnHabit> own,
+  Set<BothGiven> bothGiven,
 });
 
 /// This week and the stored week before it when the 7 days reach it, their
 /// live awards, the child, the ticks of each of the 7 days, the days each
-/// habit was ticked in total, the parent's habit choices and own habits that are
-/// not removed. It marks
+/// habit was ticked in total, the parent's habit choices, own habits that are
+/// not removed and the jobs both phones gave a sticker for that the parent was
+/// not told of. It marks
 /// nothing seen, so awards still land on home afterwards.
 @riverpod
 Future<ParentToday> parentToday(Ref ref) async {
@@ -161,6 +163,7 @@ Future<ParentToday> parentToday(Ref ref) async {
       for (final h in _value(await progress.ownHabits()))
         if (!h.removed) h,
     ],
+    bothGiven: _value(await progress.bothGiven()),
   );
 }
 
