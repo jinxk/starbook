@@ -173,6 +173,58 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(meta["engine"], "parler")
         self.assertEqual(meta["voice"], description)
 
+    def test_from_keeps_unchanged_clips_byte_for_byte(self):
+        heard = []
+
+        def fake_render(text, voice, language, speed):
+            heard.append(text)
+            return np.random.default_rng().uniform(-0.5, 0.5, 2400).astype(np.float32), 24000, None
+
+        with tempfile.TemporaryDirectory() as tmp:
+            packs = pathlib.Path(tmp, "packs")
+            packs.mkdir()
+            spoken = pathlib.Path(tmp, "spoken.json")
+
+            def run(tasks, out, *extra):
+                heard.clear()
+                p = pack(language="en-IN", sheets=[sheet([{"id": t, "text": t} for t in tasks])])
+                pathlib.Path(packs, "p.json").write_text(json.dumps(p), encoding="utf-8")
+                argv = [
+                    "render.py", "--engine", "kokoro", "--voice", "af_heart",
+                    "--language", "en", "--speed", "0.9", "--id", "t", "--title", "T",
+                    "--credit", "c", "--packs", str(packs), "--out", str(out),
+                    "--spoken", str(spoken), *extra,
+                ]
+                engine = types.SimpleNamespace(render=fake_render)
+                with mock.patch.dict(sys.modules, {"engines.kokoro": engine}):
+                    with mock.patch.object(sys, "argv", argv):
+                        render.main()
+                with zipfile.ZipFile(out) as z:
+                    return {name: z.read(name) for name in z.namelist()}
+
+            first = pathlib.Path(tmp, "1.starbook-voice")
+            run(["Cat"], first)
+
+            again = pathlib.Path(tmp, "2.starbook-voice")
+            run(["Cat"], again, "--from", str(first))
+            self.assertEqual(heard, [])
+            self.assertEqual(again.read_bytes(), first.read_bytes())
+
+            old = run(["Cat"], first)
+            third = pathlib.Path(tmp, "3.starbook-voice")
+            added = run(["Cat", "Dog"], third, "--from", str(first))
+            self.assertEqual(heard, ["Dog"])
+            self.assertEqual(set(added) - set(old), {render.clip_name("Dog")})
+            for name in old:
+                if name != "voice.json":
+                    self.assertEqual(added[name], old[name], name)
+
+            with mock.patch.dict(render.SPOKEN, {"Cat": "Kat"}):
+                changed = run(["Cat", "Dog"], pathlib.Path(tmp, "4.starbook-voice"), "--from", str(third))
+            self.assertEqual(heard, ["Kat"])
+            self.assertNotEqual(changed[render.clip_name("Cat")], old[render.clip_name("Cat")])
+            self.assertEqual(json.loads(spoken.read_text(encoding="utf-8")), {"Cat": "Kat"})
+
     def test_no_clip_lines_are_pack_lines_and_are_not_rendered(self):
         packs_dir = pathlib.Path(__file__).parent.parent.parent / "packs"
         packs = [json.loads(f.read_text(encoding="utf-8")) for f in packs_dir.glob("*.json")]

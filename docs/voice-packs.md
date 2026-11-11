@@ -68,10 +68,12 @@ A few lines have no clip because the clip failed the listening check. `NO_CLIP` 
 cd tool/voice
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\python render.py --engine kokoro --voice af_heart --language en --speed 0.9 --id starbook.voice.heart --title Heart --credit "Voice made with Kokoro-82M (Apache-2.0), voice af_heart." --packs ..\..\packs --out ..\..\assets\voices\heart.starbook-voice
+.venv\Scripts\python render.py --engine kokoro --voice af_heart --language en --speed 0.9 --id starbook.voice.heart --title Heart --credit "Voice made with Kokoro-82M (Apache-2.0), voice af_heart." --packs ..\..\packs --out ..\..\assets\voices\heart.starbook-voice --from ..\..\assets\voices\heart.starbook-voice --spoken spoken\starbook.voice.heart.json --revision 21
 ```
 
 `--revision` defaults to 1 and `--license` to `CC0-1.0`.
+
+`--from` starts from an earlier pack (it may be the same file as `--out`). A line keeps its clip and word times byte for byte when the earlier pack has a clip for it, was made with the same engine, voice, language and speed, and the line's spoken form (its `SPOKEN` entry, or the line itself) is the one the clip was made from. Only new or changed lines are rendered. `--spoken` names the list of spoken forms: `--from` reads the old forms from it, and every run that names it writes the forms of the new pack back to it. The lists for the bundled packs are in `tool/voice/spoken/`, so commit the list with the pack. Without `--from`, every line is rendered. Every zip entry gets the same fixed time, so a run with no changed line and the same `--revision` makes the same file again; raise `--revision` when a line changes.
 
 It runs on the CPU. Rendering the default packs takes about 4 minutes.
 
@@ -81,7 +83,7 @@ The Hindi pack uses the `parler` engine. The model is gated: accept its terms on
 cd tool/voice
 python -m venv .venv-parler
 .venv-parler\Scripts\pip install -r requirements-parler.txt
-.venv-parler\Scripts\python render.py --engine parler --voice "Divya speaks in a warm, gentle, teaching tone at a slightly slow pace. The recording is very clear with no background noise." --language hi --speed 1.0 --id starbook.voice.divya --title Divya --credit "Voice made with Indic Parler-TTS by AI4Bharat (Apache-2.0), speaker Divya." --packs ..\..\packs --out ..\..\assets\voices\divya.starbook-voice
+.venv-parler\Scripts\python render.py --engine parler --voice "Divya speaks in a warm, gentle, teaching tone at a slightly slow pace. The recording is very clear with no background noise." --language hi --speed 1.0 --id starbook.voice.divya --title Divya --credit "Voice made with Indic Parler-TTS by AI4Bharat (Apache-2.0), speaker Divya." --packs ..\..\packs --out ..\..\assets\voices\divya.starbook-voice --from ..\..\assets\voices\divya.starbook-voice --spoken spoken\starbook.voice.divya.json
 ```
 
 For `parler`, `--voice` is the Parler description, and it names the speaker. `--speed` is required but not used; the pace comes from the description. The Hindi pack takes about 15 to 20 minutes on the CPU.

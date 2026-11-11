@@ -197,6 +197,31 @@ def trim_silence(samples: np.ndarray, rate: int) -> np.ndarray:
     return samples[max(loud[0] - pad, 0) : loud[-1] + pad + 1]
 
 
+# Every zip entry gets this time, so the same clips make the same file.
+ZIP_TIME = (1980, 1, 1, 0, 0, 0)
+
+
+def write_entry(z: zipfile.ZipFile, name: str, data) -> None:
+    info = zipfile.ZipInfo(name, date_time=ZIP_TIME)
+    info.compress_type = zipfile.ZIP_DEFLATED
+    z.writestr(info, data)
+
+
+def old_clips(path: pathlib.Path, spoken: dict[str, str], settings: dict) -> dict[str, tuple[dict, bytes, str]]:
+    """The clips of an earlier pack by text, with their bytes and the spoken form
+    they were made from; none when the pack was made with other settings."""
+    with zipfile.ZipFile(path) as z:
+        meta = json.loads(z.read("voice.json"))
+        changed = [key for key, value in settings.items() if meta.get(key) != value]
+        if changed:
+            print(f"{path} was made with another {', '.join(changed)}; rendering every line")
+            return {}
+        return {
+            clip["text"]: (clip, z.read(clip["file"]), spoken.get(clip["text"], clip["text"]))
+            for clip in meta["clips"]
+        }
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description="Render content pack lines into a .starbook-voice file.")
@@ -211,7 +236,11 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--revision", type=int, default=1)
     ap.add_argument("--license", default="CC0-1.0")
+    ap.add_argument("--from", dest="old", help="earlier pack whose unchanged clips are kept")
+    ap.add_argument("--spoken", help="list of the spoken form each clip was made from, read and then written")
     args = ap.parse_args()
+    if args.old and not args.spoken:
+        sys.exit("--from needs --spoken")
 
     files = sorted(pathlib.Path(args.packs).glob("*.json"), key=lambda p: p.name)
     packs = [json.loads(f.read_text(encoding="utf-8")) for f in files]
@@ -224,12 +253,30 @@ def main() -> None:
             sys.exit(f"clip name clash {name}: {names[name]!r} and {text!r}")
         names[name] = text
 
-    engine = importlib.import_module(f"engines.{args.engine}")
+    kept = {}
+    if args.old:
+        spoken_path = pathlib.Path(args.spoken)
+        if not spoken_path.exists():
+            sys.exit(f"no spoken list at {spoken_path}")
+        settings = {"engine": args.engine, "voice": args.voice, "language": args.language, "speed": args.speed}
+        kept = old_clips(pathlib.Path(args.old), json.loads(spoken_path.read_text(encoding="utf-8")), settings)
+
+    engine = None
     clips = []
     audio_files = []
     for n, text in enumerate(texts, 1):
+        spoken = SPOKEN.get(text, text)
+        if text in kept and kept[text][2] == spoken:
+            old_clip, data, _ = kept[text]
+            clip = {"text": text, "file": clip_name(text)}
+            if "words" in old_clip:
+                clip["words"] = old_clip["words"]
+            clips.append(clip)
+            audio_files.append(data)
+            continue
         print(f"{n}/{len(texts)} {text}")
-        samples, rate, timings = engine.render(SPOKEN.get(text, text), args.voice, args.language, args.speed)
+        engine = engine or importlib.import_module(f"engines.{args.engine}")
+        samples, rate, timings = engine.render(spoken, args.voice, args.language, args.speed)
         buf = io.BytesIO()
         sf.write(buf, samples, rate, format="OGG", subtype="OPUS", compression_level=0.9)
         clip = {"text": text, "file": clip_name(text)}
@@ -258,8 +305,11 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for clip, data in zip(clips, audio_files):
-            z.writestr(clip["file"], data)
-        z.writestr("voice.json", json.dumps(voice, ensure_ascii=False, indent=2))
+            write_entry(z, clip["file"], data)
+        write_entry(z, "voice.json", json.dumps(voice, ensure_ascii=False, indent=2))
+    if args.spoken:
+        made = {text: SPOKEN[text] for text in texts if text in SPOKEN}
+        pathlib.Path(args.spoken).write_text(json.dumps(made, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
