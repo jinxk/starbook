@@ -1332,8 +1332,9 @@ void main() {
       [for (final a in kept.awards) a.taskId],
       ['t1', 'e1', habitsDoneTask],
     );
+    final swim = ok(await progress.ownHabits()).first;
     expect(kept.ticks, {
-      DateTime(m.year, m.month, m.day - 7): {'teeth', 'own:1'},
+      DateTime(m.year, m.month, m.day - 7): {'teeth', swim.habitId},
     });
     // The week's own sheet: t1 edited, t2 removed, Draw added.
     expect(jobsDone(kept.week.sheet, kept.awards), (done: 2, total: 3));
