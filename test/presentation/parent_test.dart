@@ -18,6 +18,7 @@ import 'package:starbook/data/repositories/sqlite_pack_repository.dart';
 import 'package:starbook/data/repositories/sqlite_progress_repository.dart';
 import 'package:starbook/data/repositories/sqlite_voice_repository.dart';
 import 'package:starbook/domain/failure.dart';
+import 'package:starbook/domain/family.dart';
 import 'package:starbook/domain/pack/pack.dart';
 import 'package:starbook/domain/progress/progress.dart';
 import 'package:starbook/domain/repositories.dart';
@@ -25,6 +26,7 @@ import 'package:starbook/domain/speaker.dart';
 import 'package:starbook/main.dart';
 import 'package:starbook/presentation/child/days.dart';
 import 'package:starbook/presentation/child/sticker_book_screen.dart';
+import 'package:starbook/presentation/parent/past_weeks_screen.dart';
 import 'package:starbook/presentation/providers.dart';
 import 'package:starbook/presentation/router.dart';
 import 'package:starbook/presentation/sfx.dart';
@@ -1475,9 +1477,9 @@ void main() {
   });
 
   testWidgets('every screen fits a 360 x 640 phone and an 800 x 1280 tablet '
-      'with no overflow, and every control has a screen-reader label', (
-    tester,
-  ) async {
+      'with no overflow, and every control has a screen-reader label; Family '
+      'phones, Pair another phone, Past weeks and the sticker book also fit at '
+      'font size 2', (tester) async {
     final semantics = tester.ensureSemantics();
     final app = await _app(
       tester,
@@ -1529,9 +1531,56 @@ void main() {
     });
     await tester.pumpWidget(app);
     await _settle(tester);
-    final router = ProviderScope.containerOf(
+    final container = ProviderScope.containerOf(
       tester.element(find.byType(StarbookApp)),
-    ).read(routerProvider);
+    );
+    final router = container.read(routerProvider);
+    final t = DateTime.now();
+    final last = DateTime(t.year, t.month, t.day - 7, 9);
+    await tester.runAsync(() async {
+      final progress = SqliteProgressRepository(
+        _db,
+        container.read(packRepositoryProvider),
+        now: () => last,
+      );
+      final week = (await progress.currentWeek()).getOrElse((_) => null)!;
+      await progress.give(
+        weekId: week.id,
+        weekday: _today,
+        taskId: 't1',
+        awardRef: 'home/star',
+      );
+      await progress.tickHabit(week.id, 'teeth');
+    });
+    final monday = DateTime(last.year, last.month, last.day - last.weekday + 1);
+    final pastWeek = monday.toIso8601String().substring(0, 10);
+    final longest = [...familyWords]
+      ..sort((a, b) => b.length.compareTo(a.length));
+    final when = '${DateTime(t.year, 9, 30, 12, 40).millisecondsSinceEpoch}';
+    // Paired, with a shared folder Starbook cannot reach: the most lines
+    // Family phones shows.
+    Future<void> pairedUnreachable() => tester.runAsync(() async {
+      for (final (key, value) in [
+        ('familyCode', longest.take(6).join(' ')),
+        ('familySent', when),
+        ('familyReceived', when),
+        ('folderUri', 'content://tree/family'),
+        ('folderName', 'Starbook week files shared with the grandparents'),
+        ('folderSynced', when),
+        ('folderFailed', '1'),
+      ]) {
+        await _db.insert('settings', {
+          'key': key,
+          'value': value,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+    });
+    Future<void> check(String path, String where) async {
+      router.go(path);
+      await _settle(tester);
+      expect(tester.takeException(), isNull, reason: where);
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    }
 
     for (final size in const [Size(360, 640), Size(800, 1280)]) {
       tester.view.physicalSize = size;
@@ -1559,14 +1608,56 @@ void main() {
         '/parent/settings',
         '/parent/credits',
         '/parent/tips',
+        '/parent/past',
+        '/parent/past/$pastWeek',
+        '/parent/family',
+        '/parent/family/pair',
+        '/stickers',
       ]) {
-        router.go(path);
-        await _settle(tester);
-        final where = '$path at ${size.width.toInt()} x ${size.height.toInt()}';
-        expect(tester.takeException(), isNull, reason: where);
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await check(
+          path,
+          '$path at ${size.width.toInt()} x ${size.height.toInt()}',
+        );
       }
     }
+    await pairedUnreachable();
+    for (final size in const [Size(360, 640), Size(800, 1280)]) {
+      tester.view.physicalSize = size;
+      await check(
+        '/parent/family',
+        'paired family at ${size.width.toInt()} x ${size.height.toInt()}',
+      );
+      expect(
+        find.text('Starbook cannot reach that folder. Choose it again.'),
+        findsOneWidget,
+      );
+      router.go('/stickers');
+      await _settle(tester);
+    }
+
+    tester.view.physicalSize = const Size(360, 640);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final path in [
+      '/stickers',
+      '/parent/family',
+      '/parent/family/pair',
+      '/parent/past',
+      '/parent/past/$pastWeek',
+    ]) {
+      await check(path, '$path at 360 x 640, font size 2');
+    }
+    expect(find.text(weekDates(monday, t)), findsOneWidget);
+    router.go('/parent/family/pair');
+    await _settle(tester);
+    await tester.tap(find.text('Show our code'));
+    await _settle(tester);
+    expect(find.text(longest.take(6).join(' ')), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'code at font size 2');
+    await tester.tap(find.text('I have a code'));
+    await _settle(tester);
+    expect(tester.takeException(), isNull, reason: 'typing at font size 2');
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await tester.pump(const Duration(seconds: 5));
     semantics.dispose();
   });
