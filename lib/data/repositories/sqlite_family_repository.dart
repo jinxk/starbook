@@ -283,6 +283,7 @@ class SqliteFamilyRepository implements FamilyRepository {
       return left(unreachable);
     }
     if (picked case (:final uri, :final name)) {
+      await _syncing;
       final old = await _setting(_db, 'folderUri');
       await _db.transaction((txn) async {
         // The same folder again keeps what is known about its files.
@@ -300,6 +301,7 @@ class SqliteFamilyRepository implements FamilyRepository {
 
   @override
   Future<Either<Failure, Unit>> stopFolder() => guard(() async {
+    await _syncing;
     final old = await _setting(_db, 'folderUri');
     await _db.delete('settings', where: _folderKeys);
     if (old != null) await _forget(old);
@@ -344,11 +346,21 @@ class SqliteFamilyRepository implements FamilyRepository {
             f,
       ]..sort((a, b) => a.modified.compareTo(b.modified));
       for (final f in files) {
-        now[f.name] = f.modified;
-        if (seen[f.name] == f.modified) continue;
-        if ((await receive(await folder.read(uri, f.name))).isRight()) {
-          merged = true;
+        // A provider with no modified time gives 0, so such a file is read
+        // each time.
+        if (f.modified != 0 && seen[f.name] == f.modified) {
+          now[f.name] = f.modified;
+          continue;
         }
+        final Uint8List bytes;
+        try {
+          bytes = await folder.read(uri, f.name);
+        } catch (_) {
+          // Still being written or not downloaded yet: tried again next time.
+          continue;
+        }
+        now[f.name] = f.modified;
+        if ((await receive(bytes)).isRight()) merged = true;
       }
       switch (await send()) {
         case Left(:final value):
@@ -357,9 +369,12 @@ class SqliteFamilyRepository implements FamilyRepository {
           await folder.write(uri, own, value);
       }
     } catch (_) {
-      await _put(_db, 'folderFailed', '1');
+      if (await _setting(_db, 'folderUri') == uri) {
+        await _put(_db, 'folderFailed', '1');
+      }
       return left(unreachable);
     }
+    if (await _setting(_db, 'folderUri') != uri) return right(merged);
     await _db.transaction((txn) async {
       await _put(txn, 'folderSeen', jsonEncode(now));
       await _put(txn, 'folderFile', own);

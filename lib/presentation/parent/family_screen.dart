@@ -147,8 +147,14 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
   }
 
   Future<void> _stop() async {
-    await ref.read(familyRepositoryProvider).stopFolder();
-    await _refresh();
+    if (_busy) return;
+    _busy = true;
+    try {
+      await ref.read(familyRepositoryProvider).stopFolder();
+      await _refresh();
+    } finally {
+      _busy = false;
+    }
   }
 
   Future<void> _pair() async {

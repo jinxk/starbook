@@ -139,10 +139,11 @@ class MainActivity : FlutterActivity() {
             buildList {
                 while (c.moveToNext()) {
                     if (c.getString(3) == Document.MIME_TYPE_DIR) continue
+                    val name = c.getString(1) ?: continue
                     add(
                         Child(
                             DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0)),
-                            c.getString(1),
+                            name,
                             c.getLong(2),
                         ),
                     )
@@ -153,10 +154,13 @@ class MainActivity : FlutterActivity() {
 
     private fun folder(call: MethodCall): Any? {
         val tree = Uri.parse(call.argument<String>("uri"))
+        val files = children(tree)
+        if (call.method == "list") {
+            return files.map { mapOf("name" to it.name, "modified" to it.modified) }
+        }
         val name = call.argument<String>("name")
-        val found = children(tree).firstOrNull { it.name == name }?.uri
+        val found = files.firstOrNull { it.name == name }?.uri
         return when (call.method) {
-            "list" -> children(tree).map { mapOf("name" to it.name, "modified" to it.modified) }
             "read" -> contentResolver.openInputStream(found ?: error("no such file"))!!
                 .use { it.readBytes() }
             "write" -> {

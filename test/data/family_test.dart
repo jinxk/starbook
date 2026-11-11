@@ -24,6 +24,7 @@ class _Folder implements SharedFolder {
   final files = <String, ({Uint8List bytes, int modified})>{};
   var reachable = true;
   var reads = 0;
+  final busy = <String>{};
   var _clock = 0;
 
   void _check() {
@@ -46,6 +47,7 @@ class _Folder implements SharedFolder {
   @override
   Future<Uint8List> read(String uri, String name) async {
     _check();
+    if (busy.contains(name)) throw const FileSystemException('busy');
     reads++;
     return files[name]!.bytes;
   }
@@ -571,7 +573,8 @@ void main() {
   });
 
   test('two paired phones with one shared folder show the same week after '
-      'each opens, skip a file they cannot use, read an unchanged file once, '
+      'each opens, skip a file they cannot read or use, read an unchanged '
+      'file once, '
       'and stop when told', () async {
     final folder = _Folder();
     final a = await phone('a', folder: folder);
@@ -584,8 +587,11 @@ void main() {
     ok(await b.family.chooseFolder());
     folder.files['old.starbook-family'] = (
       bytes: Uint8List.fromList([1, 2, 3]),
-      modified: 0,
+      modified: 1,
     );
+    // A file the sync app is still writing.
+    folder.files['busy.starbook-family'] = (bytes: Uint8List(0), modified: 1);
+    folder.busy.add('busy.starbook-family');
 
     at(1);
     ok(
