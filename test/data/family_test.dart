@@ -15,8 +15,56 @@ import 'package:starbook/data/repositories/sqlite_voice_repository.dart';
 import 'package:starbook/domain/family.dart';
 import 'package:starbook/domain/pack/pack.dart';
 import 'package:starbook/domain/progress/progress.dart';
+import 'package:starbook/domain/repositories.dart';
 
 import 'store_test.dart' show builtRows, ok, packJson, seenFrom;
+
+/// One folder both phones see, as their sync app would keep it.
+class _Folder implements SharedFolder {
+  final files = <String, ({Uint8List bytes, int modified})>{};
+  var reachable = true;
+  var reads = 0;
+  var _clock = 0;
+
+  void _check() {
+    if (!reachable) throw const FileSystemException('gone');
+  }
+
+  @override
+  Future<({String uri, String name})?> pick() async =>
+      (uri: 'content://tree/family', name: 'Family');
+
+  @override
+  Future<List<FolderFile>> list(String uri) async {
+    _check();
+    return [
+      for (final MapEntry(:key, :value) in files.entries)
+        (name: key, modified: value.modified),
+    ];
+  }
+
+  @override
+  Future<Uint8List> read(String uri, String name) async {
+    _check();
+    reads++;
+    return files[name]!.bytes;
+  }
+
+  @override
+  Future<void> write(String uri, String name, Uint8List bytes) async {
+    _check();
+    files[name] = (bytes: bytes, modified: ++_clock);
+  }
+
+  @override
+  Future<void> delete(String uri, String name) async {
+    _check();
+    files.remove(name);
+  }
+
+  @override
+  Future<void> forget(String uri) async {}
+}
 
 typedef Phone = ({
   Database db,
@@ -40,7 +88,7 @@ void main() {
 
   tearDown(() => dir.delete(recursive: true));
 
-  Future<Phone> phone(String name) async {
+  Future<Phone> phone(String name, {SharedFolder? folder}) async {
     final db = ok(
       await openStore(
         databaseFactoryFfi,
@@ -55,7 +103,7 @@ void main() {
     return (
       db: db,
       progress: progress,
-      family: SqliteFamilyRepository(db, now: () => now),
+      family: SqliteFamilyRepository(db, now: () => now, folder: folder),
       backup: SqliteBackupRepository(
         db,
         packs,
@@ -520,5 +568,88 @@ void main() {
 
     ok(await b.family.receive(file));
     expect(await b.db.query('awards'), hasLength(1));
+  });
+
+  test('two paired phones with one shared folder show the same week after '
+      'each opens, skip a file they cannot use, read an unchanged file once, '
+      'and stop when told', () async {
+    final folder = _Folder();
+    final a = await phone('a', folder: folder);
+    final b = await phone('b', folder: folder);
+    ok(await b.family.pair(ok(await a.family.showCode()).join(' ')));
+    // Nothing happens before a folder is chosen.
+    expect(ok(await a.family.syncFolder()), isFalse);
+    expect(folder.files, isEmpty);
+    ok(await a.family.chooseFolder());
+    ok(await b.family.chooseFolder());
+    folder.files['old.starbook-family'] = (
+      bytes: Uint8List.fromList([1, 2, 3]),
+      modified: 0,
+    );
+
+    at(1);
+    ok(
+      await a.progress.give(
+        weekId: a.week,
+        weekday: Weekday.monday,
+        taskId: 't1',
+        awardRef: 'test.pack/star',
+      ),
+    );
+    at(2);
+    ok(await b.progress.tickHabit(b.week, 'teeth'));
+    at(3);
+    expect(ok(await a.family.syncFolder()), isFalse);
+    at(4);
+    expect(ok(await b.family.syncFolder()), isTrue);
+    at(5);
+    expect(ok(await a.family.syncFolder()), isTrue);
+    expect(await seenFrom(a.db), await seenFrom(b.db));
+    expect(await a.db.query('awards'), hasLength(1));
+    expect(await a.db.query('habit_ticks'), hasLength(1));
+    final state = ok(await a.family.state());
+    expect(state.folder, 'Family');
+    expect(state.lastSynced, DateTime(m.year, m.month, m.day, 8, 5));
+    expect(state.folderFailed, isFalse);
+
+    final reads = folder.reads;
+    expect(ok(await a.family.syncFolder()), isFalse);
+    expect(folder.reads, reads);
+
+    ok(await a.family.stopFolder());
+    final files = {...folder.files};
+    at(9);
+    expect(ok(await a.family.syncFolder()), isFalse);
+    expect(folder.files, files);
+    expect(ok(await a.family.state()).folder, isNull);
+  });
+
+  test('a folder that cannot be reached changes nothing and says so until '
+      'it can be reached again', () async {
+    final folder = _Folder();
+    final a = await phone('a', folder: folder);
+    ok(await a.family.showCode());
+    ok(await a.family.chooseFolder());
+    ok(await a.family.syncFolder());
+    final rows = await builtRows(a.db);
+    final synced = ok(await a.family.state()).lastSynced;
+
+    folder.reachable = false;
+    at(30);
+    expect(
+      (await a.family.syncFolder()).fold((f) => f.message, (_) => null),
+      unreachable.message,
+    );
+    final state = ok(await a.family.state());
+    expect(state.folderFailed, isTrue);
+    expect(state.lastSynced, synced);
+    expect(
+      (await builtRows(a.db))..remove('settings'),
+      rows..remove('settings'),
+    );
+
+    folder.reachable = true;
+    ok(await a.family.syncFolder());
+    expect(ok(await a.family.state()).folderFailed, isFalse);
   });
 }
