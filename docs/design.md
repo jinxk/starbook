@@ -117,6 +117,8 @@ Every picture shown as a sticker gets the sticker treatment: a 6dp white outline
    - Keep free drawing and play outside the sticker chart.
 
    Nothing on it is spoken, stored or counted.
+15. **Family phones.** A back button and the title "Family phones". With no phone paired: the line "No other phone is paired. Pair one to share the week." and "Pair another phone" (ink). Once paired: a white row "Send to the other phone" with the note "Sends what is new since the last time", which opens the phone's share sheet with the file `starbook-week-<date>.starbook-family`; the lines "Last sent: 8 November, 7:40 pm" and "Last received: ..." ("Not yet" when none); and "Pair another phone" (ghost). A family file opened with Starbook passes the gate and lands here: "Added what the other phone sent." or a toast with the reason it was not added.
+16. **Pair another phone.** A back button and the title "Pair another phone", then "Show our code" (ink) and "I have a code" (ghost). Show our code shows the six words in a white row and the line "Type these six words on the other phone. Keep them in the family." I have a code shows a field (hint "six words"), a line for a wrong code and "Pair"; pairing goes back with the toast "Paired. You can now share the week."
 
 If the phone's store cannot be opened, the app shows one plain screen on paper: "Starbook could not open just now." (Baloo 2 Bold 28sp, ink) and "Please close it and open it again." (Hind 16, ink-soft), with no buttons.
 
@@ -240,7 +242,7 @@ Praise is about what the child did, never about the child being clever. Nothing 
 | Parent today, toast after an award | Sticker given for "(task text)", then Now tell (name) what was done, with a high five. (Now tell your child ... until a name is set), with Undo; on another day Sticker given for "(task text)" on Monday |
 | Parent today, toast after the tick that finishes a day's habits | All habits done for today. A new sticker is in the book., or All habits done for Monday. A new sticker is in the book. (no Undo) |
 | Parent today, reward field hint | Park with Papa on Sunday |
-| Parent today, More rows | How to use Starbook together (›), Packs (6 installed ›), Whole week (edit tasks ›), Past weeks (Earlier weeks, as they were ›), Own habits (add your own ›), Child ((name) ›, or just ›), Backup (export, import ›), Settings (sound, reading speed, voices ›), Credits (fonts, pictures, sounds ›) |
+| Parent today, More rows | How to use Starbook together (›), Packs (6 installed ›), Whole week (edit tasks ›), Past weeks (Earlier weeks, as they were ›), Own habits (add your own ›), Child ((name) ›, or just ›), Backup (export, import ›), Family phones (Share the week with another phone ›), Settings (sound, reading speed, voices ›), Credits (fonts, pictures, sounds ›) |
 | Own habits | Own habits (title), Your child sees these on the days you pick, with the week's habits., Edit ›, Add a habit, Up to 6 habits., days as Every day, Mon to Fri or Tue, Thu |
 | New habit and Edit habit | New habit or Edit habit (title), Ideas (New habit only), Words, Days, Picture (headings, shown in capitals), Tap one to fill it in, then change anything., the four ideas I cleaned up after toy play, I played outside, I went swimming, I kept screen time to 20 minutes, with Every day or You pick the days, I went swimming (hint), Write it as your child would say it, starting with I. It is read aloud., Every day, Mon to Sun, Save, Remove; the sheet: Remove this habit?, Its ticks and trophy stay., Remove, Keep |
 | Parent, a failed save | That did not save. Please try again. |
@@ -255,6 +257,9 @@ Praise is about what the child did, never about the child being clever. Nothing 
 | Backup, title and buttons | Backup, Save a backup, Share a backup, Restore a backup, Backup saved., Backup restored. |
 | Backup, restore sheet | Restore this backup?, Made on 5 January 2026, Asha · 42 stars · 6 packs, It replaces what is on this phone now., Restore and Cancel |
 | Backup, error | This backup could not be restored. with one line, and OK |
+| Family phones | Family phones (title), No other phone is paired. Pair one to share the week., Pair another phone, Send to the other phone, Sends what is new since the last time, Last sent: 8 November, 7:40 pm, Last received: Not yet, Added what the other phone sent., Paired. You can now share the week. |
+| Pair another phone | Pair another phone (title), Show our code, I have a code, Type these six words on the other phone. Keep them in the family., six words (hint), Pair, and for a wrong code These words do not match. Check them and try again. |
+| Family phones, file not added | This file is from a phone with other words. Pair the phones again., Pair this phone first, then open the file again., This file came from this phone. Open it on the other phone., This file could not be read. Ask the other phone to send it again. |
 | Settings, title and rows | Settings, SOUND AND READING (Sounds, Slow reading), PHONE VOICE (English, Hindi, Hear it, Phone voice settings), RECORDED VOICES (Voices) |
 | Settings, phone voice state | Ready, works offline, Needs internet, Not installed |
 | Packs, title | Packs |

@@ -15,7 +15,7 @@ Made for children aged 3 to 6 and the grown-ups helping them. Android first, ful
 - **Trophy room.** Milestones (first job done, 10 jobs done, first full week, 3 stories) put trophies on a shelf. Trophies are never taken away and there are no streaks to break.
 - **Word books.** One word per card with its picture (or a count of pictures), tap to hear it. Short vowels by word family (a: cat, bat, hat, van, fan), "A for apple" sounds, letter sounds (A to Z with name and word, and the sound for the held sounds and vowels), sound games (clap the beats, rhymes, first sounds), and topic books for fruits, vegetables, flowers, animals, shapes, patterns, numbers, counting and Hindi letters. Fruit, vegetable, animal and helper cards also say a short sentence about the word.
 - **Stories.** Six to ten pages, one short sentence per page in large type. Tap a word to hear it, or press play and watch each word light up as it is read.
-- **Parent area** behind a two-digit sum, a difference or a times question a pre-reader cannot answer. Inside: give stickers, tick good habits, add your own habits, change this week's tasks, set the child's name and picture, switch sheets, import packs, save a backup to one file and restore it, set sound and reading speed, and check the phone voice.
+- **Parent area** behind a two-digit sum, a difference or a times question a pre-reader cannot answer. Inside: give stickers, tick good habits, add your own habits, change this week's tasks, set the child's name and picture, switch sheets, import packs, save a backup to one file and restore it, share the week with a second phone through a file, set sound and reading speed, and check the phone voice.
 
 ## Screens
 
