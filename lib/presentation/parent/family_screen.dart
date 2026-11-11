@@ -356,7 +356,7 @@ class _PairScreenState extends ConsumerState<PairScreen> {
                       ),
                     ),
                     _line(
-                      'Type these six words on the other phone. Keep them in '
+                      'Type these eight words on the other phone. Keep them in '
                       'the family.',
                     ),
                   ],
@@ -368,7 +368,7 @@ class _PairScreenState extends ConsumerState<PairScreen> {
                       textCapitalization: TextCapitalization.none,
                       style: hind(18, FontWeight.w500, Colours.ink),
                       decoration: InputDecoration(
-                        hintText: 'six words',
+                        hintText: 'eight words',
                         filled: true,
                         fillColor: Colors.white,
                         contentPadding: const EdgeInsets.all(12),

@@ -1,7 +1,7 @@
 import 'dart:math' show Random;
 
-/// The words a family code is made of: 256 plain words, so six of them give
-/// 48 bits.
+/// The words a family code is made of: 256 plain words, so eight of them give
+/// 64 bits.
 const familyWords = [
   'acorn', 'actor', 'agent', 'album', 'alarm', 'anchor', 'angel', 'ankle', //
   'apple', 'apron', 'arrow', 'atlas', 'attic', 'aunt', 'autumn', 'badge',
@@ -37,12 +37,12 @@ const familyWords = [
   'yak', 'yogurt', 'zebra', 'zipper', 'bean', 'bear', 'bee', 'cat',
 ];
 
-/// Six words picked at random.
+/// Eight words picked at random.
 List<String> makeFamilyCode(Random random) => [
-  for (var i = 0; i < 6; i++) familyWords[random.nextInt(familyWords.length)],
+  for (var i = 0; i < 8; i++) familyWords[random.nextInt(familyWords.length)],
 ];
 
-/// The six words of [typed], in lower case; null unless it is six words of
+/// The eight words of [typed], in lower case; null unless it is eight words of
 /// the list.
 List<String>? readFamilyCode(String typed) {
   final words = typed
@@ -50,6 +50,6 @@ List<String>? readFamilyCode(String typed) {
       .split(RegExp(r'[\s,.]+'))
       .where((w) => w.isNotEmpty)
       .toList();
-  if (words.length != 6 || !words.every(familyWords.contains)) return null;
+  if (words.length != 8 || !words.every(familyWords.contains)) return null;
   return words;
 }

@@ -1561,7 +1561,7 @@ void main() {
     // Family phones shows.
     Future<void> pairedUnreachable() => tester.runAsync(() async {
       for (final (key, value) in [
-        ('familyCode', longest.take(6).join(' ')),
+        ('familyCode', longest.take(8).join(' ')),
         ('familySent', when),
         ('familyReceived', when),
         ('folderUri', 'content://tree/family'),
@@ -1652,7 +1652,7 @@ void main() {
     await _settle(tester);
     await tester.tap(find.text('Show our code'));
     await _settle(tester);
-    expect(find.text(longest.take(6).join(' ')), findsOneWidget);
+    expect(find.text(longest.take(8).join(' ')), findsOneWidget);
     expect(tester.takeException(), isNull, reason: 'code at font size 2');
     await tester.tap(find.text('I have a code'));
     await _settle(tester);
@@ -2056,7 +2056,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('a parent pairs this phone from More with the six words of the '
+  testWidgets('a parent pairs this phone from More with the eight words of the '
       'other phone, a file from it opened with Starbook passes the gate and '
       'is added, and a shared folder chosen there shows Sync on open until '
       'it is stopped', (tester) async {
@@ -2100,7 +2100,7 @@ void main() {
     await _settle(tester);
     await tester.tap(find.text('I have a code'));
     await _settle(tester);
-    await tester.enterText(find.byType(TextField), 'tiger mango river');
+    await tester.enterText(find.byType(TextField), code.take(6).join(' '));
     await tester.tap(find.text('Pair'));
     await _settle(tester);
     expect(

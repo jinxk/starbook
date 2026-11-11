@@ -123,7 +123,7 @@ abstract interface class FamilyRepository {
   /// This phone's family code, made the first time it is asked for.
   Future<Either<Failure, List<String>>> showCode();
 
-  /// Keeps [typed] as the family code; a failure when it is not six words of
+  /// Keeps [typed] as the family code; a failure when it is not eight words of
   /// the list.
   Future<Either<Failure, Unit>> pair(String typed);
 

@@ -137,6 +137,13 @@ class SqliteFamilyRepository implements FamilyRepository {
     return rows.isEmpty ? null : rows.single['value']! as String;
   }
 
+  /// The family code, or null when there is none or it is not eight words
+  /// (a six-word code from a test build): the phone is paired again.
+  Future<String?> _code(DatabaseExecutor e) async {
+    final code = await _setting(e, 'familyCode');
+    return code != null && readFamilyCode(code) != null ? code : null;
+  }
+
   Future<void> _put(DatabaseExecutor e, String key, String value) => e.insert(
     'settings',
     {'key': key, 'value': value},
@@ -149,7 +156,7 @@ class SqliteFamilyRepository implements FamilyRepository {
 
   @override
   Future<Either<Failure, FamilyState>> state() => guard(() async {
-    final code = await _setting(_db, 'familyCode');
+    final code = await _code(_db);
     return right((
       code: code?.split(' '),
       lastSent: _time(await _setting(_db, 'familySent')),
@@ -163,7 +170,7 @@ class SqliteFamilyRepository implements FamilyRepository {
   @override
   Future<Either<Failure, List<String>>> showCode() => guard(
     () => _db.transaction((txn) async {
-      final had = await _setting(txn, 'familyCode');
+      final had = await _code(txn);
       if (had != null) return right(had.split(' '));
       final code = makeFamilyCode(Random.secure());
       await _put(txn, 'familyCode', code.join(' '));
@@ -177,7 +184,7 @@ class SqliteFamilyRepository implements FamilyRepository {
     if (code == null) return left(wrongWords);
     return guard(
       () => _db.transaction((txn) async {
-        if (await _setting(txn, 'familyCode') == code.join(' ')) {
+        if (await _code(txn) == code.join(' ')) {
           return right(unit);
         }
         // Another family: nothing is known about what its phones hold.
@@ -194,7 +201,7 @@ class SqliteFamilyRepository implements FamilyRepository {
   @override
   Future<Either<Failure, Uint8List>> send() => guard(
     () => _db.transaction((txn) async {
-      final code = await _setting(txn, 'familyCode');
+      final code = await _code(txn);
       if (code == null) return left(notPaired);
       final has = await _setting(txn, 'familyHas');
       final held = has == null
@@ -339,9 +346,7 @@ class SqliteFamilyRepository implements FamilyRepository {
   Future<Either<Failure, bool>> _sync() async {
     final folder = _folder;
     final uri = await _setting(_db, 'folderUri');
-    if (folder == null ||
-        uri == null ||
-        await _setting(_db, 'familyCode') == null) {
+    if (folder == null || uri == null || await _code(_db) == null) {
       return right(false);
     }
     final own = 'starbook-${await phoneId(_db)}.starbook-family';

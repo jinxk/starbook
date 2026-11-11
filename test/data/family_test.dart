@@ -638,8 +638,9 @@ void main() {
   );
 
   test('a file made with other words, a damaged file and a file on a phone '
-      'that is not paired change nothing; words not from the list are not '
-      'kept', () async {
+      'that is not paired change nothing, a six-word code from a test build '
+      'is not a pairing; six words, words not from the list and nine words '
+      'are not kept', () async {
     expect(familyWords.toSet(), hasLength(256));
     final a = await phone('a');
     final b = await phone('b');
@@ -658,6 +659,15 @@ void main() {
         (await b.family.receive(bytes)).fold((f) => f.message, (_) => null);
 
     expect(await refused(file), notPaired.message);
+    // A six-word code kept by a test build is not a pairing.
+    await b.db.insert('settings', {
+      'key': 'familyCode',
+      'value': code.take(6).join(' '),
+    });
+    expect(ok(await b.family.state()).code, isNull);
+    expect(await refused(file), notPaired.message);
+    expect(ok(await b.family.showCode()), hasLength(8));
+    await b.db.delete('settings', where: "key = 'familyCode'");
     // The phone that sent it, opening it again.
     expect(
       (await a.family.receive(file)).fold((f) => f.message, (_) => null),
@@ -665,8 +675,9 @@ void main() {
     );
     expect(ok(await a.family.state()).lastReceived, isNull);
     for (final typed in [
-      code.take(5).join(' '),
-      [...code.take(5), 'spaceship'].join(' '),
+      code.take(6).join(' '),
+      code.take(7).join(' '),
+      [...code.take(7), 'spaceship'].join(' '),
       [...code, code.first].join(' '),
     ]) {
       expect(
