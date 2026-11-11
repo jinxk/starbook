@@ -210,10 +210,11 @@ void main() {
       at(1);
       ok(await b.progress.currentWeek());
       await give('t1');
+      ok(await a.progress.addOwnHabit('I swam', 'water', {Weekday.monday}));
       ok(
         await a.progress.tickHabit(
           ok(await a.progress.currentWeek())!.id,
-          'teeth',
+          ok(await a.progress.ownHabits()).single.habitId,
         ),
       );
       at(2);
