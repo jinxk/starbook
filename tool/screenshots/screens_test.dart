@@ -108,10 +108,47 @@ class _First extends Fake implements Random {
 /// A Wednesday, so home and parent today show a school day on any run day.
 DateTime _now() => DateTime(2026, 10, 14, 10);
 
+/// The week before: every job done but the last day's, brushing ticked on all
+/// five days and own hands on three.
+Future<void> _lastWeek(Database db, SqlitePackRepository packs) async {
+  final progress = SqliteProgressRepository(
+    db,
+    packs,
+    now: () => DateTime(2026, 10, 9, 18),
+    random: _First(),
+  );
+  final week = _ok(await progress.currentWeek())!;
+  final days = week.sheet.days;
+  for (final day in days.take(days.length - 1)) {
+    for (final task in day.tasks) {
+      _ok(
+        await progress.give(
+          weekId: week.id,
+          weekday: day.weekday,
+          taskId: task.id,
+          awardRef: 'starbook.basics/sticker',
+        ),
+      );
+    }
+  }
+  for (var i = 0; i < 5; i++) {
+    final day = DateTime(2026, 10, 5 + i);
+    _ok(await progress.tickHabit(week.id, 'teeth-morning', day: day));
+    if (i.isEven) _ok(await progress.tickHabit(week.id, 'own-hands', day: day));
+  }
+}
+
 /// A week with Asha's name, stickers on Monday and Wednesday, two habits ticked
 /// and one trophy, all already seen so nothing animates. With [newSticker],
-/// one more sticker is left unseen on Wednesday so home opens the reveal.
-Future<Widget> _app(WidgetTester tester, {bool newSticker = false}) async {
+/// one more sticker is left unseen on Wednesday so home opens the reveal. With
+/// [lastWeek], the week before is kept too. With [paired], a second phone is
+/// paired and the week was sent to it.
+Future<Widget> _app(
+  WidgetTester tester, {
+  bool newSticker = false,
+  bool lastWeek = false,
+  bool paired = false,
+}) async {
   final (db, dir, packs, progress) = (await tester.runAsync(() async {
     final dir = await Directory.systemTemp.createTemp('starbook_screens');
     final db = _ok(
@@ -126,6 +163,12 @@ Future<Widget> _app(WidgetTester tester, {bool newSticker = false}) async {
             .toList()
           ..sort((a, b) => a.path.compareTo(b.path));
     _ok(await packs.start([for (final f in files) f.readAsStringSync()]));
+    if (lastWeek) await _lastWeek(db, packs);
+    if (paired) {
+      final family = SqliteFamilyRepository(db, now: _now);
+      _ok(await family.showCode());
+      _ok(await family.sent());
+    }
     final progress = SqliteProgressRepository(
       db,
       packs,
@@ -192,12 +235,20 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
-void _shoot(String name, String route, {bool toEnd = false}) {
+void _shoot(
+  String name,
+  String route, {
+  bool toEnd = false,
+  bool lastWeek = false,
+  bool paired = false,
+}) {
   testWidgets(name, (tester) async {
     tester.view.physicalSize = const Size(824, 1830);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(await _app(tester));
+    await tester.pumpWidget(
+      await _app(tester, lastWeek: lastWeek, paired: paired),
+    );
     await _settle(tester);
     final container = ProviderScope.containerOf(
       tester.element(find.byType(StarbookApp)),
@@ -607,4 +658,6 @@ void main() {
   // Scrolled to the end: the star and half circle on the award chips are in
   // none of the bundled fonts, so a test draws them as boxes.
   _shoot('parent-today', '/parent', toEnd: true);
+  _shoot('past-weeks', '/parent/past', lastWeek: true);
+  _shoot('family', '/parent/family', paired: true);
 }

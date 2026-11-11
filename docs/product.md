@@ -98,6 +98,6 @@ A pink hibiscus drawn as a sticker (white outline, soft shadow, slight tilt) on 
 
 ## Version 1 scope
 
-In: the week page, awards, stickers, good habits, milestones and trophies, word books, stories with read-along, the parent gate, pack import from file and share, pack update by revision, the default packs, backup export and import, English and Hindi text (Devanagari).
+In: the week page, the letters of the week, awards, stickers, good habits and the family's own habits, Past weeks, Family phones (a file or a shared folder), milestones and trophies, word books, stories with read-along, the parent gate, pack import from file and share, pack update by revision, the default packs, backup export and import, English and Hindi text (Devanagari).
 
 Out of version 1, possibly later: several children on one phone, parent-recorded voice per card, an in-app pack editor beyond editing this week's tasks, packs with bundled images (zip), letter-by-letter "sound it out", Marathi interface text, iOS builds.
