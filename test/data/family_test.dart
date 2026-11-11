@@ -392,6 +392,34 @@ void main() {
     },
   );
 
+  test('two phones that each add their first own habit before they pair keep '
+      'both habits after they swap files', () async {
+    final a = await phone('a');
+    final b = await phone('b');
+    at(1);
+    ok(await a.progress.addOwnHabit('I swam', 'water', {Weekday.monday}));
+    ok(
+      await b.progress.addOwnHabit('I fed the cat', 'water', {Weekday.monday}),
+    );
+    ok(await b.family.pair(ok(await a.family.showCode()).join(' ')));
+    at(2);
+    ok(await b.family.receive(ok(await a.family.send())));
+    ok(await a.family.receive(ok(await b.family.send())));
+
+    Future<List<String>> words(Phone p) async =>
+        [for (final h in ok(await p.progress.ownHabits())) h.text]..sort();
+    expect(await words(a), ['I fed the cat', 'I swam']);
+    expect(await words(b), await words(a));
+
+    final habitsA = await a.db.query('own_habits', orderBy: 'id');
+    final habitsB = await b.db.query('own_habits', orderBy: 'id');
+    at(3);
+    ok(await b.family.receive(ok(await a.family.send())));
+    ok(await a.family.receive(ok(await b.family.send())));
+    expect(await a.db.query('own_habits', orderBy: 'id'), habitsA);
+    expect(await b.db.query('own_habits', orderBy: 'id'), habitsB);
+  });
+
   test('an award given and undone on one phone and given later on the other '
       'counts the same on both, tasks added on both are listed in the same '
       'order, and an untick made with the clock set back still wins on both '
