@@ -344,11 +344,16 @@ Future<void> _apply(DatabaseExecutor e, Map<String, Object?> event) async {
         (s) => editTaskIn(s, d['task']! as String, d['text']! as String),
       );
     case 'task-remove':
-      await _changeSheet(
-        e,
-        d['week'],
-        (s) => removeTaskFrom(s, d['task']! as String),
-      );
+      // Two phones can each remove another task of one day; the remove that
+      // would leave a day with nothing to do is skipped, so its task stays. A
+      // sheet that already broke the rule (from before it) is not held to it.
+      await _changeSheet(e, d['week'], (s) {
+        final after = jsonDecode(jsonEncode(s)) as Map<String, Object?>;
+        removeTaskFrom(after, d['task']! as String);
+        if (_everyDayHasATask(after) || !_everyDayHasATask(s)) {
+          removeTaskFrom(s, d['task']! as String);
+        }
+      });
     case 'give':
       final week = await _weekId(e, d['week']);
       if (d['replaces'] != null) {
@@ -539,6 +544,17 @@ List<List<Object?>> taskLists(Map<String, Object?> sheet) => [
     if (d['tasks'] != null) d['tasks']! as List<Object?>,
   if (sheet['everyDay'] != null) sheet['everyDay']! as List<Object?>,
 ];
+
+/// True when no day's own list is empty and every day has a task that is not
+/// a bonus, its own or an every-day one; removeTask keeps the same rule.
+bool _everyDayHasATask(Map<String, Object?> sheet) {
+  final everyDay = (sheet['everyDay'] as List?) ?? const [];
+  return _days(sheet).every((d) {
+    final tasks = d['tasks'] as List?;
+    if (tasks != null && tasks.isEmpty) return false;
+    return [...?tasks, ...everyDay].any((t) => (t as Map)['bonus'] != true);
+  });
+}
 
 /// Adds task [id] to [weekday]'s list of a raw sheet; nothing when the day is
 /// not on it.

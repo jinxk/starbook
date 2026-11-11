@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:starbook/data/db/journal.dart' show rebuild;
 import 'package:starbook/data/db/store_db.dart';
 import 'package:starbook/data/repositories/sqlite_backup_repository.dart';
 import 'package:starbook/data/repositories/sqlite_family_repository.dart';
@@ -293,39 +294,84 @@ void main() {
     expect(await live(b.db), await live(a.db));
   });
 
-  test('after a merge an award the child has not seen yet is still new, and '
-      'one already seen is not', () async {
+  test('two phones that remove the other tasks of one day both merge and keep '
+      'the day with one task, and later files still merge', () async {
     final a = await phone('a');
     final b = await phone('b');
     ok(await b.family.pair(ok(await a.family.showCode()).join(' ')));
-    Future<void> give(Phone p, String task) async => ok(
-      await p.progress.give(
-        weekId: p.week,
+    at(1);
+    ok(await a.progress.removeTask(a.week, 't1'));
+    at(2);
+    ok(await b.progress.removeTask(b.week, 't2'));
+    at(3);
+    ok(await b.progress.removeTask(b.week, 'e1'));
+
+    final fromA = ok(await a.family.send());
+    ok(await b.family.receive(fromA));
+    ok(await a.family.receive(ok(await b.family.send())));
+
+    Future<List<Object?>> tasks(Phone p) async {
+      final sheet = ok(await p.progress.currentWeek())!.sheet;
+      return [
+        for (final t in [...sheet.days.single.tasks, ...sheet.everyDay]) t.id,
+      ];
+    }
+
+    expect(await tasks(a), ['t2']);
+    expect(await tasks(b), ['t2']);
+    final rows = await builtRows(a.db);
+    await a.db.transaction(rebuild);
+    expect(await builtRows(a.db), rows);
+
+    at(4);
+    ok(
+      await a.progress.give(
+        weekId: a.week,
         weekday: Weekday.monday,
-        taskId: task,
+        taskId: 't2',
         awardRef: 'test.pack/star',
       ),
     );
-    at(1);
-    await give(a, 't1');
-    ok(await a.progress.takeUnseen(a.week));
-    at(2);
-    await give(b, 't2');
-    at(3);
-    await give(a, 'e1');
-    ok(await a.family.receive(ok(await b.family.send())));
-
-    final unseen = ok(await a.progress.takeUnseen(a.week));
-    final tasks = [
-      for (final id in unseen)
-        (await a.db.query(
-          'awards',
-          where: 'id = ?',
-          whereArgs: [id],
-        )).single['task_id'],
-    ];
-    expect(tasks, ['e1']);
+    ok(await b.family.receive(ok(await a.family.send())));
+    expect(await b.db.query('awards'), hasLength(1));
   });
+
+  test(
+    'after a merge an award the child has not seen on this phone is still '
+    'new, and the other phone\'s awards given before it count as seen',
+    () async {
+      final a = await phone('a');
+      final b = await phone('b');
+      ok(await b.family.pair(ok(await a.family.showCode()).join(' ')));
+      Future<void> give(Phone p, String task) async => ok(
+        await p.progress.give(
+          weekId: p.week,
+          weekday: Weekday.monday,
+          taskId: task,
+          awardRef: 'test.pack/star',
+        ),
+      );
+      at(1);
+      await give(a, 't1');
+      ok(await a.progress.takeUnseen(a.week));
+      at(2);
+      await give(b, 't2');
+      at(3);
+      await give(a, 'e1');
+      ok(await a.family.receive(ok(await b.family.send())));
+
+      final unseen = ok(await a.progress.takeUnseen(a.week));
+      final tasks = [
+        for (final id in unseen)
+          (await a.db.query(
+            'awards',
+            where: 'id = ?',
+            whereArgs: [id],
+          )).single['task_id'],
+      ];
+      expect(tasks, ['e1']);
+    },
+  );
 
   test('a file made with other words, a damaged file and a file on a phone '
       'that is not paired change nothing; words not from the list are not '
