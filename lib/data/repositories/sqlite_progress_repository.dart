@@ -212,6 +212,17 @@ class SqliteProgressRepository implements ProgressRepository {
                   whereArgs: [replaces, weekId, weekday.name, taskId],
                 )).firstOrNull?['event']
                 as String?;
+      if (replaced == null &&
+          (await txn.query(
+            'awards',
+            columns: ['id'],
+            where:
+                'week_id = ? AND weekday = ? AND task_id = ? '
+                'AND undone_at IS NULL',
+            whereArgs: [weekId, weekday.name, taskId],
+          )).isNotEmpty) {
+        return left(const Failure('that task already has an award that day'));
+      }
       String? sticker;
       if (award.kind == AwardKind.sticker) {
         sticker = nextSticker(
@@ -885,8 +896,10 @@ class SqliteProgressRepository implements ProgressRepository {
       final last = Sqflite.firstIntValue(
         await txn.rawQuery('SELECT MAX(id) FROM own_habits'),
       );
+      // A gap picked at random, so a habit made on another phone, even before
+      // the two were paired, almost never has the same number.
       await record(txn, 'own', {
-        'id': (last ?? 0) + 1,
+        'id': (last ?? 0) + 1 + _random.nextInt(1 << 20),
         'text': text.trim(),
         'picture': picture,
         'days': daysMask(days),
