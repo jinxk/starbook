@@ -257,6 +257,35 @@ void main() {
     expect(ok(await a.progress.bothGiven()), isEmpty);
     expect(ok(await b.progress.bothGiven()), isEmpty);
 
+    // A replace takes the award that counts and Undo brings it back; B's
+    // sticker stays in the book.
+    final counted = ok(
+      await a.progress.awardsFor(a.week),
+    ).firstWhere((g) => g.undoneAt == null);
+    at(30);
+    final star = ok(
+      await a.progress.give(
+        weekId: a.week,
+        weekday: Weekday.monday,
+        taskId: 't1',
+        awardRef: 'test.pack/star',
+        replaces: counted.id,
+      ),
+    );
+    expect(ok(await a.progress.album()), [fromB.sticker]);
+    ok(await a.progress.undo(star.id, restore: counted.id));
+    expect(
+      ok(await a.progress.album()),
+      unorderedEquals([fromA.sticker, fromB.sticker]),
+    );
+    expect(
+      [
+        for (final g in ok(await a.progress.awardsFor(a.week)))
+          if (g.undoneAt == null) g.sticker,
+      ],
+      [fromA.sticker],
+    );
+
     // Before version 5 the merge undid B's sticker.
     void undoExtra(Map<String, Object?> r) {
       if (r.remove('extra') == 1) r['undone_at'] = r['given_at'];

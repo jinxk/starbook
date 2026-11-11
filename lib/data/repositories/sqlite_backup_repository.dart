@@ -136,12 +136,12 @@ class SqliteBackupRepository implements BackupRepository {
           await convertToJournal(txn, _now());
         } else {
           await rebuild(txn);
-          // Before version 5 a second sticker for a job was undone, so the
-          // awards of an older backup can differ from the rebuilt ones.
+          // Before version 5 a second sticker for a job was undone, so an
+          // older backup's awards can differ in whether they are undone.
           await _matchRows(
             txn,
             backup.rows,
-            awards: backup.version >= extraAdded,
+            undone: backup.version >= extraAdded,
           );
         }
       });
@@ -156,25 +156,34 @@ class SqliteBackupRepository implements BackupRepository {
   }
 
   /// Throws unless the rows rebuilt from the journal are the backup's rows,
-  /// which passed the checks of [_read].
+  /// which passed the checks of [_read]; without [undone], awards are
+  /// compared leaving out `undone_at` and `extra`.
   Future<void> _matchRows(
     Transaction txn,
     Map<String, List<Map<String, Object?>>> rows, {
-    required bool awards,
+    required bool undone,
   }) async {
-    final tables = [
-      for (final table in builtTables)
-        if (awards || table != 'awards') table,
-    ];
     Object? value(String column, Object? v) =>
         column == 'sheet_json' ? jsonEncode(jsonDecode(v! as String)) : v;
-    bool same(Map<String, Object?> a, Map<String, Object?> b) =>
-        a.length == b.length &&
-        a.keys.every(
-          (k) => b.containsKey(k) && value(k, a[k]) == value(k, b[k]),
-        );
+    Map<String, Object?> kept(String table, Map<String, Object?> row) =>
+        undone || table != 'awards'
+        ? row
+        : ({...row}..removeWhere((k, _) => k == 'undone_at' || k == 'extra'));
+    bool same(
+      String table,
+      Map<String, Object?> mine,
+      Map<String, Object?> theirs,
+    ) {
+      final a = kept(table, mine);
+      final b = kept(table, theirs);
+      return a.length == b.length &&
+          a.keys.every(
+            (k) => b.containsKey(k) && value(k, a[k]) == value(k, b[k]),
+          );
+    }
+
     final built = {
-      for (final table in tables)
+      for (final table in builtTables)
         table: await txn.query(table, orderBy: 'rowid'),
       'settings': await txn.query(
         'settings',
@@ -184,7 +193,7 @@ class SqliteBackupRepository implements BackupRepository {
       ),
     };
     final held = {
-      for (final table in tables) table: rows[table]!,
+      for (final table in builtTables) table: rows[table]!,
       'settings': [
         for (final r in rows['settings']!)
           if (builtSettings.contains(r['key'])) r,
@@ -194,7 +203,7 @@ class SqliteBackupRepository implements BackupRepository {
       final theirs = held[table]!;
       if (mine.length != theirs.length) throw FormatException(table);
       for (var i = 0; i < mine.length; i++) {
-        if (!same(mine[i], theirs[i])) throw FormatException(table);
+        if (!same(table, mine[i], theirs[i])) throw FormatException(table);
       }
     }
   }
