@@ -190,6 +190,50 @@ void main() {
     expect(await seenFrom(b.db), await seenFrom(a.db));
   });
 
+  test(
+    'a phone restored from a backup older than a week takes a file that '
+    'holds only a later award for that week, and the week catches up',
+    () async {
+      now = DateTime(m.year, m.month, m.day - 7, 8);
+      final a = await phone('a');
+      final b = await phone('b');
+      ok(await b.family.pair(ok(await a.family.showCode()).join(' ')));
+      final old = ok(await b.backup.export());
+      Future<void> give(String task) async => ok(
+        await a.progress.give(
+          weekId: ok(await a.progress.currentWeek())!.id,
+          weekday: Weekday.monday,
+          taskId: task,
+          awardRef: 'test.pack/star',
+        ),
+      );
+      at(1);
+      ok(await b.progress.currentWeek());
+      await give('t1');
+      ok(
+        await a.progress.tickHabit(
+          ok(await a.progress.currentWeek())!.id,
+          'teeth',
+        ),
+      );
+      at(2);
+      ok(await b.family.receive(ok(await a.family.send())));
+      ok(await a.family.receive(ok(await b.family.send())));
+      ok(await b.backup.restore(old));
+
+      at(3);
+      await give('t2');
+      at(4);
+      ok(await b.family.receive(ok(await a.family.send())));
+      expect(
+        await b.db.query('awards', where: 'undone_at IS NULL'),
+        hasLength(2),
+      );
+      expect(await seenFrom(b.db), await seenFrom(a.db));
+      expect(ok(await b.family.state()).lastReceived, now);
+    },
+  );
+
   test('an award given and undone on one phone and given later on the other '
       'counts the same on both, tasks added on both are listed in the same '
       'order, and an untick made with the clock set back still wins on both '

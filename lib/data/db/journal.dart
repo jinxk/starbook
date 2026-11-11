@@ -91,18 +91,60 @@ Future<Map<String, int>> heldNumbers(DatabaseExecutor e) async {
 }
 
 /// The events, in journal order, numbered above what [held] gives for their
-/// phone.
+/// phone, and with them every event of each week those events use. A phone
+/// restored from an older backup can lack a whole week, and an award for it
+/// cannot be added without the week.
 Future<List<Map<String, Object?>>> eventsBeyond(
   DatabaseExecutor e,
   Map<String, int> held,
-) async => [
-  for (final r in await e.query(
+) async {
+  final rows = await e.query(
     'journal',
     columns: ['id', 'phone', 'at', 'kind', 'data'],
     orderBy: 'seq',
-  ))
-    if (_split(r['id']! as String).$2 > (held[r['phone']] ?? 0)) r,
-];
+  );
+  bool beyond(Map<String, Object?> r) =>
+      _split(r['id']! as String).$2 > (held[r['phone']] ?? 0);
+  Map<String, Object?> data(Map<String, Object?> r) =>
+      jsonDecode(r['data']! as String) as Map<String, Object?>;
+  final weeks = {
+    for (final r in rows)
+      if (beyond(r))
+        if (data(r)['week'] case final String week) week,
+  };
+  if (weeks.isEmpty) {
+    return [
+      for (final r in rows)
+        if (beyond(r)) r,
+    ];
+  }
+  final gives = {
+    for (final r in rows)
+      if (r['kind'] == 'give' && weeks.contains(data(r)['week'])) r['id'],
+  };
+  bool within(DateTime t) => weeks.any((start) {
+    final s = DateTime.parse(start);
+    return !t.isBefore(s) && t.isBefore(DateTime(s.year, s.month, s.day + 7));
+  });
+  // Ticks are named by their day, trophies and finished books by their time.
+  bool inWeek(Map<String, Object?> r) {
+    final d = data(r);
+    return switch (r['kind']) {
+      'week' => weeks.contains(d['start']),
+      'undo' => gives.contains(d['award']) || gives.contains(d['restore']),
+      'tick' || 'untick' => within(DateTime.parse(d['day']! as String)),
+      'trophy' || 'finished' => within(
+        DateTime.fromMillisecondsSinceEpoch(r['at']! as int),
+      ),
+      _ => weeks.contains(d['week']),
+    };
+  }
+
+  return [
+    for (final r in rows)
+      if (beyond(r) || inWeek(r)) r,
+  ];
+}
 
 /// Adds the [events] this phone does not hold yet, then works the tables out
 /// again. Throws when an event cannot be applied.
