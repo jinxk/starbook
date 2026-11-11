@@ -111,6 +111,9 @@ const notPaired = Failure('Pair this phone first, then open the file again.');
 const unreadable = Failure(
   'This file could not be read. Ask the other phone to send it again.',
 );
+const ownFile = Failure(
+  'This file came from this phone. Open it on the other phone.',
+);
 
 class SqliteFamilyRepository implements FamilyRepository {
   SqliteFamilyRepository(this._db, {DateTime Function()? now})
@@ -242,9 +245,8 @@ class SqliteFamilyRepository implements FamilyRepository {
       return left(unreadable);
     }
     try {
+      if (file.phone == await phoneId(_db)) return left(ownFile);
       await _db.transaction((txn) async {
-        // A file this phone sent, opened here again.
-        if (file.phone == await phoneId(txn)) throw const FormatException();
         final marks = await _Marks.read(txn);
         await merge(txn, file.events);
         await _check(txn);

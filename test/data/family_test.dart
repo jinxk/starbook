@@ -431,7 +431,7 @@ void main() {
     // The phone that sent it, opening it again.
     expect(
       (await a.family.receive(file)).fold((f) => f.message, (_) => null),
-      unreadable.message,
+      ownFile.message,
     );
     expect(ok(await a.family.state()).lastReceived, isNull);
     for (final typed in [
