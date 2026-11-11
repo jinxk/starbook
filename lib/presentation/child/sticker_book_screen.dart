@@ -51,26 +51,36 @@ class StickerBookScreen extends ConsumerWidget {
                 children: [
                   const BackDisc(),
                   const SizedBox(width: 12),
+                  // Scaled down to one line at large font sizes, so the
+                  // page below keeps its height on a small phone.
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'My stickers',
-                          style: _baloo(
-                            30,
-                            FontWeight.w700,
-                            Colours.ink,
-                          ).copyWith(height: 1.05),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'My stickers',
+                            style: _baloo(
+                              30,
+                              FontWeight.w700,
+                              Colours.ink,
+                            ).copyWith(height: 1.05),
+                          ),
                         ),
                         if (album != null)
-                          Text(
-                            '${stickersEarned(album)} of '
-                            '${defaultStickers.length}',
-                            style: _baloo(
-                              17,
-                              FontWeight.w600,
-                              Colours.ink.withValues(alpha: 0.75),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              '${stickersEarned(album)} of '
+                              '${defaultStickers.length}',
+                              style: _baloo(
+                                17,
+                                FontWeight.w600,
+                                Colours.ink.withValues(alpha: 0.75),
+                              ),
                             ),
                           ),
                       ],
@@ -256,7 +266,9 @@ class _PageCard extends StatelessWidget {
                     Picture(picture!, size: 40),
                     const SizedBox(width: 8),
                   ],
+                  // Capped so the page name keeps room at large font sizes.
                   Container(
+                    constraints: const BoxConstraints(maxWidth: 160),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 2,
@@ -265,9 +277,12 @@ class _PageCard extends StatelessWidget {
                       color: Colours.paperDeep,
                       borderRadius: BorderRadius.circular(999),
                     ),
-                    child: Text(
-                      '$earned of ${stickers.length}',
-                      style: _baloo(18, FontWeight.w700, Colours.ink),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '$earned of ${stickers.length}',
+                        style: _baloo(18, FontWeight.w700, Colours.ink),
+                      ),
                     ),
                   ),
                 ],
