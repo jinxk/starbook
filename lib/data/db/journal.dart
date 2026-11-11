@@ -91,18 +91,79 @@ Future<Map<String, int>> heldNumbers(DatabaseExecutor e) async {
 }
 
 /// The events, in journal order, numbered above what [held] gives for their
-/// phone.
+/// phone, and with them every event of each week those events use. A phone
+/// restored from an older backup can lack a whole week, and an award for it
+/// cannot be added without the week.
 Future<List<Map<String, Object?>>> eventsBeyond(
   DatabaseExecutor e,
   Map<String, int> held,
-) async => [
-  for (final r in await e.query(
-    'journal',
-    columns: ['id', 'phone', 'at', 'kind', 'data'],
-    orderBy: 'seq',
-  ))
-    if (_split(r['id']! as String).$2 > (held[r['phone']] ?? 0)) r,
-];
+) async {
+  final rows = [
+    for (final r in await e.query(
+      'journal',
+      columns: ['id', 'phone', 'at', 'kind', 'data'],
+      orderBy: 'seq',
+    ))
+      (row: r, d: jsonDecode(r['data']! as String) as Map<String, Object?>),
+  ];
+  final starts = [
+    for (final r in rows)
+      if (r.row['kind'] == 'week') r.d['start']! as String,
+  ];
+  String? weekOf(DateTime t) {
+    for (final start in starts) {
+      final s = DateTime.parse(start);
+      if (!t.isBefore(s) && t.isBefore(DateTime(s.year, s.month, s.day + 7))) {
+        return start;
+      }
+    }
+    return null;
+  }
+
+  final giveWeeks = {
+    for (final r in rows)
+      if (r.row['kind'] == 'give') r.row['id']: r.d['week'],
+  };
+  // Ticks are named by their day, undos by their award, trophies and
+  // finished books by their time.
+  Object? weekUsed(({Map<String, Object?> row, Map<String, Object?> d}) r) =>
+      switch (r.row['kind']) {
+        'week' => r.d['start'],
+        'undo' => giveWeeks[r.d['award']] ?? giveWeeks[r.d['restore']],
+        'tick' || 'untick' => weekOf(DateTime.parse(r.d['day']! as String)),
+        'trophy' || 'finished' => weekOf(
+          DateTime.fromMillisecondsSinceEpoch(r.row['at']! as int),
+        ),
+        _ => r.d['week'],
+      };
+  bool beyond(Map<String, Object?> r) =>
+      _split(r['id']! as String).$2 > (held[r['phone']] ?? 0);
+  // Only the events that cannot be added without their week pull it in, so a
+  // file with only ticks stays small.
+  final weeks = {
+    for (final r in rows)
+      if (beyond(r.row))
+        if (r.d['week'] case final String week) week,
+  };
+  // The own habits ticked in those weeks.
+  final owns = {
+    for (final r in rows)
+      if ((r.row['kind'] == 'tick' || r.row['kind'] == 'untick') &&
+          weeks.contains(weekUsed(r)))
+        if (r.d['habit'] case final String h when h.startsWith('own:'))
+          int.tryParse(h.substring(4)),
+  };
+  bool inWeek(({Map<String, Object?> row, Map<String, Object?> d}) r) =>
+      switch (r.row['kind']) {
+        'own' || 'own-remove' => owns.contains(r.d['id']),
+        _ => weeks.contains(weekUsed(r)),
+      };
+
+  return [
+    for (final r in rows)
+      if (beyond(r.row) || inWeek(r)) r.row,
+  ];
+}
 
 /// Adds the [events] this phone does not hold yet, then works the tables out
 /// again. Throws when an event cannot be applied.
