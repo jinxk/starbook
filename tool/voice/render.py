@@ -86,6 +86,7 @@ SPOKEN = {
     "Write your name, then a and m": "Write your name, then [a](/ˈA/) and m",
     "Write your name, then a and e": "Write your name, then [a](/ˈA/) and e",
     "Write your name, then a, e and i": "Write your name, then [a](/ˈA/), e and i",
+    "Write your name, then a, s and t": "Write your name, then [a](/ˈA/), s and t",
     "Open 'Letter sounds'. Say a, e and i.": "Open 'Letter sounds'. Say [a](/ˈA/), e and i.",
 }
 
