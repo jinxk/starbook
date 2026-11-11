@@ -212,6 +212,17 @@ class SqliteProgressRepository implements ProgressRepository {
                   whereArgs: [replaces, weekId, weekday.name, taskId],
                 )).firstOrNull?['event']
                 as String?;
+      if (replaced == null &&
+          (await txn.query(
+            'awards',
+            columns: ['id'],
+            where:
+                'week_id = ? AND weekday = ? AND task_id = ? '
+                'AND undone_at IS NULL',
+            whereArgs: [weekId, weekday.name, taskId],
+          )).isNotEmpty) {
+        return left(const Failure('that task already has an award that day'));
+      }
       String? sticker;
       if (award.kind == AwardKind.sticker) {
         sticker = nextSticker(

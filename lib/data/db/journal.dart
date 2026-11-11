@@ -370,15 +370,10 @@ Future<void> _apply(DatabaseExecutor e, Map<String, Object?> event) async {
               where: _liveIn,
               whereArgs: [week, d['day'], d['task']],
             )).firstOrNull;
-      // Two phones gave an award for the same task and day, or this give
-      // replaces an award the other phone already took back: the one applied
-      // first, the earlier in the shared order, counts. A plain second give
-      // from one phone is refused, as before.
-      if (live != null &&
-          (d['replaces'] != null ||
-              _split(live['event']! as String).$1 != event['phone'])) {
-        undone = at;
-      }
+      // An award already holds the place (two phones gave one, or an undo on
+      // the other phone brought one back): the one applied first, the earlier
+      // in the shared order, counts. give() refuses a second give on one phone.
+      if (live != null) undone = at;
       await e.insert('awards', {
         'week_id': week,
         'weekday': d['day']! as String,

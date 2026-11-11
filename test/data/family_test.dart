@@ -244,6 +244,89 @@ void main() {
     expect(live.single['id'], first.id);
   });
 
+  test('an undo on one phone that brings back an award the other phone '
+      'already took back and gave again still merges on both', () async {
+    final a = await phone('a');
+    final b = await phone('b');
+    ok(await b.family.pair(ok(await a.family.showCode()).join(' ')));
+    Future<GivenAward> give(Phone p, String award, {int? replaces}) async => ok(
+      await p.progress.give(
+        weekId: p.week,
+        weekday: Weekday.monday,
+        taskId: 't1',
+        awardRef: 'test.pack/$award',
+        replaces: replaces,
+      ),
+    );
+    Future<List<int>> ids(Phone p) async => [
+      for (final r in await p.db.query('awards', orderBy: 'id'))
+        r['id']! as int,
+    ];
+    at(1);
+    final p1 = await give(a, 'star');
+    ok(await b.family.receive(ok(await a.family.send())));
+    final [p1OnB] = await ids(b);
+    at(2);
+    final q2 = await give(b, 'sticker', replaces: p1OnB);
+    ok(await a.family.receive(ok(await b.family.send())));
+    final [_, q2OnA] = await ids(a);
+    at(3);
+    ok(await a.progress.undo(q2OnA, restore: p1.id));
+    at(4);
+    ok(await a.progress.undo(p1.id));
+    at(6);
+    await give(a, 'star');
+    // In the shared order this undo comes between the two above and brings
+    // the first award back before the new one.
+    at(5);
+    ok(await b.progress.undo(q2.id, restore: p1OnB));
+
+    at(10);
+    ok(await b.family.receive(ok(await a.family.send())));
+    ok(await a.family.receive(ok(await b.family.send())));
+    expect(await seenFrom(a.db), await seenFrom(b.db));
+    Future<List<Object?>> live(Database db) async => [
+      for (final r in await db.query('awards', where: 'undone_at IS NULL'))
+        (r['task_id'], r['award_ref']),
+    ];
+    expect(await live(a.db), hasLength(1));
+    expect(await live(b.db), await live(a.db));
+  });
+
+  test('after a merge an award the child has not seen yet is still new, and '
+      'one already seen is not', () async {
+    final a = await phone('a');
+    final b = await phone('b');
+    ok(await b.family.pair(ok(await a.family.showCode()).join(' ')));
+    Future<void> give(Phone p, String task) async => ok(
+      await p.progress.give(
+        weekId: p.week,
+        weekday: Weekday.monday,
+        taskId: task,
+        awardRef: 'test.pack/star',
+      ),
+    );
+    at(1);
+    await give(a, 't1');
+    ok(await a.progress.takeUnseen(a.week));
+    at(2);
+    await give(b, 't2');
+    at(3);
+    await give(a, 'e1');
+    ok(await a.family.receive(ok(await b.family.send())));
+
+    final unseen = ok(await a.progress.takeUnseen(a.week));
+    final tasks = [
+      for (final id in unseen)
+        (await a.db.query(
+          'awards',
+          where: 'id = ?',
+          whereArgs: [id],
+        )).single['task_id'],
+    ];
+    expect(tasks, ['e1']);
+  });
+
   test('a file made with other words, a damaged file and a file on a phone '
       'that is not paired change nothing; words not from the list are not '
       'kept', () async {
