@@ -80,11 +80,21 @@ const _migrations = <List<String>>[
     'ALTER TABLE awards ADD COLUMN event TEXT',
     'CREATE UNIQUE INDEX awards_event ON awards (event)',
   ],
+  [
+    'ALTER TABLE awards ADD COLUMN extra INTEGER NOT NULL DEFAULT 0',
+    'DROP INDEX awards_live',
+    'CREATE UNIQUE INDEX awards_live ON awards (week_id, weekday, task_id) '
+        'WHERE undone_at IS NULL AND extra = 0',
+  ],
 ];
 
 // The version that added the journal; a store from before it is converted
 // once when it opens.
 const _journalAdded = 4;
+
+/// The version that keeps a second sticker for one job in the book; a store
+/// with a journal from before it is rebuilt once when it opens.
+const extraAdded = 5;
 
 /// The schema version of a store that is up to date.
 int get storeVersion => _migrations.length;
@@ -118,6 +128,8 @@ Future<Either<Failure, Database>> openStore(
           }
           if (from < _journalAdded && to >= _journalAdded) {
             await convertToJournal(db, DateTime.now());
+          } else if (from < extraAdded && to >= extraAdded) {
+            await rebuild(db);
           }
         },
       ),

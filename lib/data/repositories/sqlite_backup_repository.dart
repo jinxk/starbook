@@ -43,6 +43,8 @@ const _columns = <String, Map<String, String>>{
     'given_at': 'int',
     'undone_at': 'int?',
     'event': 'String?',
+    // Missing in a backup from before version 5.
+    'extra': 'int?',
   },
   'trophies': {'milestone_ref': 'String', 'earned_at': 'int'},
   'finished': {'kind': 'String', 'ref': 'String', 'finished_at': 'int'},
@@ -134,7 +136,13 @@ class SqliteBackupRepository implements BackupRepository {
           await convertToJournal(txn, _now());
         } else {
           await rebuild(txn);
-          await _matchRows(txn, backup.rows);
+          // Before version 5 a second sticker for a job was undone, so the
+          // awards of an older backup can differ from the rebuilt ones.
+          await _matchRows(
+            txn,
+            backup.rows,
+            awards: backup.version >= extraAdded,
+          );
         }
       });
     } catch (_) {
@@ -151,8 +159,13 @@ class SqliteBackupRepository implements BackupRepository {
   /// which passed the checks of [_read].
   Future<void> _matchRows(
     Transaction txn,
-    Map<String, List<Map<String, Object?>>> rows,
-  ) async {
+    Map<String, List<Map<String, Object?>>> rows, {
+    required bool awards,
+  }) async {
+    final tables = [
+      for (final table in builtTables)
+        if (awards || table != 'awards') table,
+    ];
     Object? value(String column, Object? v) =>
         column == 'sheet_json' ? jsonEncode(jsonDecode(v! as String)) : v;
     bool same(Map<String, Object?> a, Map<String, Object?> b) =>
@@ -161,7 +174,7 @@ class SqliteBackupRepository implements BackupRepository {
           (k) => b.containsKey(k) && value(k, a[k]) == value(k, b[k]),
         );
     final built = {
-      for (final table in builtTables)
+      for (final table in tables)
         table: await txn.query(table, orderBy: 'rowid'),
       'settings': await txn.query(
         'settings',
@@ -171,7 +184,7 @@ class SqliteBackupRepository implements BackupRepository {
       ),
     };
     final held = {
-      for (final table in builtTables) table: rows[table]!,
+      for (final table in tables) table: rows[table]!,
       'settings': [
         for (final r in rows['settings']!)
           if (builtSettings.contains(r['key'])) r,
@@ -232,7 +245,8 @@ class SqliteBackupRepository implements BackupRepository {
               'defaultsOffered' ||
               'seenDays' ||
               'habitsAnswered' ||
-              'habitStickersOff':
+              'habitStickersOff' ||
+              'bothGiven':
             (jsonDecode(value) as List).cast<String>().toList();
         }
       }
@@ -271,7 +285,7 @@ class SqliteBackupRepository implements BackupRepository {
           made: DateTime.parse(json['made'] as String),
           child: rows['child']!.firstOrNull?['name'] as String?,
           stars: rows['awards']!
-              .where((r) => r['undone_at'] == null)
+              .where((r) => r['undone_at'] == null && r['extra'] != 1)
               .fold(0, (sum, r) => sum + ((r['stars'] as int?) ?? 0)),
           packs: rows['packs']!.length,
         ),

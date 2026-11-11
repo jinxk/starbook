@@ -77,8 +77,20 @@ class _First extends Fake implements Random {
   int nextInt(int max) => 0;
 }
 
+/// Turns today's store back into a version 4 store: no extra awards.
+Future<void> beforeExtra(Database db) async {
+  await db.execute('DROP INDEX awards_live');
+  await db.execute('ALTER TABLE awards DROP COLUMN extra');
+  await db.execute(
+    'CREATE UNIQUE INDEX awards_live ON awards (week_id, weekday, task_id) '
+    'WHERE undone_at IS NULL',
+  );
+  await db.setVersion(4);
+}
+
 /// Turns today's store back into a version 3 store: no journal.
 Future<void> beforeJournal(Database db) async {
+  await beforeExtra(db);
   await db.execute('DROP TABLE journal');
   await db.execute('DROP INDEX awards_event');
   await db.execute('ALTER TABLE awards DROP COLUMN event');
@@ -171,7 +183,7 @@ Future<Map<String, Object>> builtRows(
     table: await db.query(table, orderBy: 'rowid'),
   'awards': [
     for (final r in await db.query('awards', orderBy: 'rowid'))
-      {...r}..removeWhere((k, _) => !events && k == 'event'),
+      {...r}..removeWhere((k, _) => !events && (k == 'event' || k == 'extra')),
   ],
   'settings': await db.query('settings', orderBy: 'key'),
 };
@@ -1942,9 +1954,9 @@ void main() {
     final path = '${dir.path}${Platform.pathSeparator}store.db';
     final old = ok(await openStore(databaseFactoryFfi, path));
     await twoBusyWeeks(old);
+    final seen = await seenFrom(old);
     await beforeJournal(old);
     final rows = await builtRows(old, events: false);
-    final seen = await seenFrom(old);
     await old.close();
 
     var store = ok(await openStore(databaseFactoryFfi, path));

@@ -163,6 +163,8 @@ abstract interface class ProgressRepository {
   /// there is none.
   Future<Either<Failure, Week?>> weekOf(DateTime day);
 
+  /// The awards of week [weekId] that count or were undone. A second sticker
+  /// for a job from the other phone stays in the album only.
   Future<Either<Failure, List<GivenAward>>> awardsFor(int weekId);
 
   /// [replaces] is the task's live award, undone in the same write. Refuses a
@@ -240,6 +242,14 @@ abstract interface class ProgressRepository {
   /// line of home's done-for-today card. Kept with the [takeDayMoment] marks,
   /// so it plays once for each day.
   Future<Either<Failure, bool>> takeDoneCard(int weekId, Weekday day);
+
+  /// The jobs, on days that can still be marked, where a file from the other
+  /// phone kept a second sticker that this phone's parent was not told of.
+  Future<Either<Failure, Set<BothGiven>>> bothGiven();
+
+  /// Marks the parent told of [jobs]; jobs on days that can no longer be
+  /// marked are dropped too.
+  Future<Either<Failure, Unit>> toldBothGiven(Set<BothGiven> jobs);
 
   /// Every stored week that starts before this week, newest first, with its
   /// awards that are not undone and its habit ticks.

@@ -10,7 +10,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../domain/failure.dart';
 import '../../domain/family.dart';
 import '../../domain/progress/progress.dart'
-    show ownHabitPictures, ownHabitTextMax;
+    show habitsDoneTask, ownHabitPictures, ownHabitTextMax;
 import '../../domain/repositories.dart';
 import '../db/journal.dart';
 import '../db/store_db.dart';
@@ -261,9 +261,27 @@ class SqliteFamilyRepository implements FamilyRepository {
       if (file.phone == await phoneId(_db)) return left(ownFile);
       await _db.transaction((txn) async {
         final marks = await _Marks.read(txn);
-        await merge(txn, file.events);
+        final both = await merge(txn, file.events);
         await _check(txn);
         await marks.write(txn);
+        // Jobs where both phones gave a sticker, for parent today to tell once.
+        final jobs = [
+          for (final (week, day, task) in both)
+            if (task != habitsDoneTask) '$week/$day/$task',
+        ];
+        if (jobs.isNotEmpty) {
+          final told = await _setting(txn, 'bothGiven');
+          await _put(
+            txn,
+            'bothGiven',
+            jsonEncode(
+              {
+                if (told != null) ...(jsonDecode(told) as List).cast<String>(),
+                ...jobs,
+              }.toList(),
+            ),
+          );
+        }
         await _put(txn, 'familyHas', jsonEncode(file.has));
         await _put(txn, 'familyReceived', '${_now().millisecondsSinceEpoch}');
       });

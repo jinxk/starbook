@@ -13,6 +13,9 @@ import '../db/journal.dart';
 import '../db/store_db.dart';
 import '../pack/pack_parser.dart';
 
+// An award that counts: not undone, and not a second sticker for its job.
+const _counts = 'undone_at IS NULL AND extra = 0';
+
 class SqliteProgressRepository implements ProgressRepository {
   SqliteProgressRepository(
     this._db,
@@ -107,7 +110,7 @@ class SqliteProgressRepository implements ProgressRepository {
       guard(() async {
         final rows = await _db.query(
           'awards',
-          where: 'week_id = ?',
+          where: 'week_id = ? AND extra = 0',
           whereArgs: [weekId],
           orderBy: 'id',
         );
@@ -129,7 +132,7 @@ class SqliteProgressRepository implements ProgressRepository {
       final awards = [
         for (final r in await txn.query(
           'awards',
-          where: 'undone_at IS NULL',
+          where: _counts,
           orderBy: 'id',
         ))
           _givenAward(r),
@@ -158,6 +161,43 @@ class SqliteProgressRepository implements ProgressRepository {
       ]);
     }),
   );
+
+  @override
+  Future<Either<Failure, Set<BothGiven>>> bothGiven() =>
+      guard(() async => right((await _bothGiven(_db)).values.toSet()));
+
+  @override
+  Future<Either<Failure, Unit>> toldBothGiven(Set<BothGiven> jobs) => guard(
+    () => _db.transaction((txn) async {
+      await _putSetting(
+        txn,
+        'bothGiven',
+        jsonEncode([
+          for (final MapEntry(:key, :value) in (await _bothGiven(txn)).entries)
+            if (!jobs.contains(value)) key,
+        ]),
+      );
+      return right(unit);
+    }),
+  );
+
+  /// The `bothGiven` marks (`week start/weekday/task id`, written by a family
+  /// file) on days that can still be marked, each with its job.
+  Future<Map<String, BothGiven>> _bothGiven(DatabaseExecutor e) async {
+    final days = markableDays(_now());
+    final jobs = <String, BothGiven>{};
+    for (final mark in await _ids(e, 'bothGiven')) {
+      final [week, day, ...task] = mark.split('/');
+      final start = DateTime.parse(week);
+      final date = DateTime(
+        start.year,
+        start.month,
+        start.day + Weekday.values.byName(day).index,
+      );
+      if (days.contains(date)) jobs[mark] = (day: date, taskId: task.join('/'));
+    }
+    return jobs;
+  }
 
   @override
   Future<Either<Failure, GivenAward>> give({
@@ -421,7 +461,7 @@ class SqliteProgressRepository implements ProgressRepository {
       final live = [
         for (final r in await txn.query(
           'awards',
-          where: 'week_id = ? AND undone_at IS NULL',
+          where: 'week_id = ? AND $_counts',
           whereArgs: [weekId],
         ))
           _givenAward(r),
@@ -525,7 +565,7 @@ class SqliteProgressRepository implements ProgressRepository {
       final rows = await txn.query(
         'awards',
         columns: ['id', 'weekday', 'given_at'],
-        where: 'week_id = ? AND undone_at IS NULL AND id > ? AND task_id != ?',
+        where: 'week_id = ? AND $_counts AND id > ? AND task_id != ?',
         whereArgs: [weekId, after, habitsDoneTask],
       );
       // An award given for a past day is not news to the child.
@@ -564,17 +604,20 @@ class SqliteProgressRepository implements ProgressRepository {
       guard(() async => right(await _liveStickers(_db)));
 
   /// Stickers of live awards, newest first, leaving out the award of event
-  /// [unless], which the write in progress undoes.
+  /// [unless], which the write in progress undoes, and with [counted] the
+  /// stickers that count for nothing.
   Future<List<String>> _liveStickers(
     DatabaseExecutor e, {
     String? unless,
+    bool counted = false,
   }) async {
     final rows = await e.query(
       'awards',
       columns: ['sticker'],
       where:
           'undone_at IS NULL AND sticker IS NOT NULL'
-          '${unless == null ? '' : ' AND event != ?'}',
+          '${unless == null ? '' : ' AND event != ?'}'
+          '${counted ? ' AND extra = 0' : ''}',
       whereArgs: [?unless],
       orderBy: 'id DESC',
     );
@@ -596,7 +639,7 @@ class SqliteProgressRepository implements ProgressRepository {
       final awards = [
         for (final r in await txn.query(
           'awards',
-          where: 'week_id = ? AND undone_at IS NULL',
+          where: 'week_id = ? AND $_counts',
           whereArgs: [weekId],
         ))
           _givenAward(r),
@@ -1050,8 +1093,7 @@ class SqliteProgressRepository implements ProgressRepository {
 
   Future<Counters> _counters(DatabaseExecutor e) async {
     final live = [
-      for (final r in await e.query('awards', where: 'undone_at IS NULL'))
-        _givenAward(r),
+      for (final r in await e.query('awards', where: _counts)) _givenAward(r),
     ];
     var daysDone = 0;
     var weeksDone = 0;
@@ -1083,7 +1125,7 @@ class SqliteProgressRepository implements ProgressRepository {
 
   Future<void> _checkMilestones(Transaction txn) async {
     final reached = reachedMilestones(_packs.installed, await _counters(txn));
-    final pages = fullPages(await _liveStickers(txn));
+    final pages = fullPages(await _liveStickers(txn, counted: true));
     final earned = {
       for (final r in await txn.query('trophies', columns: ['milestone_ref']))
         r['milestone_ref'] as String,
