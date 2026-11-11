@@ -100,6 +100,11 @@ class _Spins extends Fake implements Random {
   }
 }
 
+class _Family extends Fake implements FamilyRepository {
+  @override
+  Future<Either<Failure, bool>> syncFolder() async => right(false);
+}
+
 class _Packs extends Fake implements PackRepository {
   _Packs(this.installed);
 
@@ -257,6 +262,7 @@ Widget _app({
           childRow: childRow ?? const Child(name: 'Asha'),
         ),
       ),
+      familyRepositoryProvider.overrideWithValue(_Family()),
       sfxProvider.overrideWithValue(Sfx(player)),
       speakerProvider.overrideWithValue(speaker ?? _Speaker()),
       randomProvider.overrideWithValue(roll ?? _Roll(1)),

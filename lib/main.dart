@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'data/db/store_db.dart';
+import 'data/folder/channel_folder.dart';
 import 'data/pack/default_packs.dart';
 import 'data/repositories/sqlite_backup_repository.dart';
 import 'data/repositories/sqlite_family_repository.dart';
@@ -67,7 +68,9 @@ Future<void> main() async {
         backupRepositoryProvider.overrideWithValue(
           SqliteBackupRepository(db, packs, voices, defaultPacks: defaults),
         ),
-        familyRepositoryProvider.overrideWithValue(SqliteFamilyRepository(db)),
+        familyRepositoryProvider.overrideWithValue(
+          SqliteFamilyRepository(db, folder: ChannelFolder()),
+        ),
       ],
       child: const StarbookApp(),
     ),
@@ -135,6 +138,7 @@ class _StarbookAppState extends ConsumerState<StarbookApp> {
     super.initState();
     _life = AppLifecycleListener(onResume: _resumed);
     _take();
+    ref.read(folderSyncsProvider.notifier).run();
   }
 
   // A screen left open past midnight reads the new day when it shows again.
@@ -142,6 +146,7 @@ class _StarbookAppState extends ConsumerState<StarbookApp> {
     ref.invalidate(parentTodayProvider);
     ref.invalidate(habitsTodayProvider);
     _take();
+    ref.read(folderSyncsProvider.notifier).run();
   }
 
   @override

@@ -42,6 +42,26 @@ class IncomingFile extends _$IncomingFile {
   void drop() => state = null;
 }
 
+/// Counts the shared folder syncs, so the family screen reads its lines again.
+@Riverpod(keepAlive: true)
+class FolderSyncs extends _$FolderSyncs {
+  @override
+  int build() => 0;
+
+  /// Syncs the shared folder; what it merged shows on every screen.
+  Future<void> run() async {
+    final synced = await ref.read(familyRepositoryProvider).syncFolder();
+    if (synced.getOrElse((_) => false)) {
+      ref
+        ..invalidate(parentTodayProvider)
+        ..invalidate(thisWeekProvider)
+        ..invalidate(trophyRoomProvider)
+        ..invalidate(habitsTodayProvider);
+    }
+    state++;
+  }
+}
+
 @Riverpod(keepAlive: true)
 Sfx sfx(Ref ref) => Sfx();
 

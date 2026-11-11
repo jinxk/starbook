@@ -290,6 +290,63 @@ abstract class _$IncomingFile extends $Notifier<PickedFile?> {
   }
 }
 
+/// Counts the shared folder syncs, so the family screen reads its lines again.
+
+@ProviderFor(FolderSyncs)
+final folderSyncsProvider = FolderSyncsProvider._();
+
+/// Counts the shared folder syncs, so the family screen reads its lines again.
+final class FolderSyncsProvider extends $NotifierProvider<FolderSyncs, int> {
+  /// Counts the shared folder syncs, so the family screen reads its lines again.
+  FolderSyncsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'folderSyncsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$folderSyncsHash();
+
+  @$internal
+  @override
+  FolderSyncs create() => FolderSyncs();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$folderSyncsHash() => r'eff595adaeceade06ee6a9b0c85431c439cb8a87';
+
+/// Counts the shared folder syncs, so the family screen reads its lines again.
+
+abstract class _$FolderSyncs extends $Notifier<int> {
+  int build();
+  @$mustCallSuper
+  @override
+  void runBuild() {
+    final ref = this.ref as $Ref<int, int>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(sfx)
 final sfxProvider = SfxProvider._();
 

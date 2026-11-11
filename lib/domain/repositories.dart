@@ -89,7 +89,33 @@ typedef FamilyState = ({
   List<String>? code,
   DateTime? lastSent,
   DateTime? lastReceived,
+  String? folder,
+  DateTime? lastSynced,
+  bool folderFailed,
 });
+
+typedef FolderFile = ({String name, int modified});
+
+/// A folder the parent picked, which the family's own sync app keeps the same
+/// on both phones.
+abstract interface class SharedFolder {
+  /// Asks the parent for a folder; null when none was picked.
+  Future<({String uri, String name})?> pick();
+
+  /// The files in the folder; throws when it cannot be reached, as do the
+  /// others.
+  Future<List<FolderFile>> list(String uri);
+
+  Future<Uint8List> read(String uri, String name);
+
+  /// Makes or replaces the file [name].
+  Future<void> write(String uri, String name, Uint8List bytes);
+
+  Future<void> delete(String uri, String name);
+
+  /// Gives back the access Android kept for the folder.
+  Future<void> forget(String uri);
+}
 
 abstract interface class FamilyRepository {
   Future<Either<Failure, FamilyState>> state();
@@ -114,6 +140,18 @@ abstract interface class FamilyRepository {
   /// Merges a file made by [send] on the other phone; a failure changes
   /// nothing.
   Future<Either<Failure, Unit>> receive(Uint8List bytes);
+
+  /// Asks for a shared folder and keeps it; nothing changes when none is
+  /// picked.
+  Future<Either<Failure, Unit>> chooseFolder();
+
+  /// Stops using the shared folder.
+  Future<Either<Failure, Unit>> stopFolder();
+
+  /// Merges the other phone's files in the shared folder and writes this
+  /// phone's; true when it merged a file. Nothing happens on a phone
+  /// with no folder or no pairing.
+  Future<Either<Failure, bool>> syncFolder();
 }
 
 abstract interface class ProgressRepository {
