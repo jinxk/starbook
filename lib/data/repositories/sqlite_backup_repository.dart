@@ -43,6 +43,8 @@ const _columns = <String, Map<String, String>>{
     'given_at': 'int',
     'undone_at': 'int?',
     'event': 'String?',
+    // Missing in a backup from before version 5.
+    'extra': 'int?',
   },
   'trophies': {'milestone_ref': 'String', 'earned_at': 'int'},
   'finished': {'kind': 'String', 'ref': 'String', 'finished_at': 'int'},
@@ -134,7 +136,13 @@ class SqliteBackupRepository implements BackupRepository {
           await convertToJournal(txn, _now());
         } else {
           await rebuild(txn);
-          await _matchRows(txn, backup.rows);
+          // Before version 5 a second sticker for a job was undone, so an
+          // older backup's awards can differ in whether they are undone.
+          await _matchRows(
+            txn,
+            backup.rows,
+            undone: backup.version >= extraAdded,
+          );
         }
       });
     } catch (_) {
@@ -148,18 +156,32 @@ class SqliteBackupRepository implements BackupRepository {
   }
 
   /// Throws unless the rows rebuilt from the journal are the backup's rows,
-  /// which passed the checks of [_read].
+  /// which passed the checks of [_read]; without [undone], awards are
+  /// compared leaving out `undone_at` and `extra`.
   Future<void> _matchRows(
     Transaction txn,
-    Map<String, List<Map<String, Object?>>> rows,
-  ) async {
+    Map<String, List<Map<String, Object?>>> rows, {
+    required bool undone,
+  }) async {
     Object? value(String column, Object? v) =>
         column == 'sheet_json' ? jsonEncode(jsonDecode(v! as String)) : v;
-    bool same(Map<String, Object?> a, Map<String, Object?> b) =>
-        a.length == b.length &&
-        a.keys.every(
-          (k) => b.containsKey(k) && value(k, a[k]) == value(k, b[k]),
-        );
+    Map<String, Object?> kept(String table, Map<String, Object?> row) =>
+        undone || table != 'awards'
+        ? row
+        : ({...row}..removeWhere((k, _) => k == 'undone_at' || k == 'extra'));
+    bool same(
+      String table,
+      Map<String, Object?> mine,
+      Map<String, Object?> theirs,
+    ) {
+      final a = kept(table, mine);
+      final b = kept(table, theirs);
+      return a.length == b.length &&
+          a.keys.every(
+            (k) => b.containsKey(k) && value(k, a[k]) == value(k, b[k]),
+          );
+    }
+
     final built = {
       for (final table in builtTables)
         table: await txn.query(table, orderBy: 'rowid'),
@@ -181,7 +203,7 @@ class SqliteBackupRepository implements BackupRepository {
       final theirs = held[table]!;
       if (mine.length != theirs.length) throw FormatException(table);
       for (var i = 0; i < mine.length; i++) {
-        if (!same(mine[i], theirs[i])) throw FormatException(table);
+        if (!same(table, mine[i], theirs[i])) throw FormatException(table);
       }
     }
   }
@@ -232,7 +254,8 @@ class SqliteBackupRepository implements BackupRepository {
               'defaultsOffered' ||
               'seenDays' ||
               'habitsAnswered' ||
-              'habitStickersOff':
+              'habitStickersOff' ||
+              'bothGiven':
             (jsonDecode(value) as List).cast<String>().toList();
         }
       }
@@ -271,7 +294,7 @@ class SqliteBackupRepository implements BackupRepository {
           made: DateTime.parse(json['made'] as String),
           child: rows['child']!.firstOrNull?['name'] as String?,
           stars: rows['awards']!
-              .where((r) => r['undone_at'] == null)
+              .where((r) => r['undone_at'] == null && r['extra'] != 1)
               .fold(0, (sum, r) => sum + ((r['stars'] as int?) ?? 0)),
           packs: rows['packs']!.length,
         ),

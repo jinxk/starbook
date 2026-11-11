@@ -41,6 +41,9 @@ class _ParentTodayScreenState extends ConsumerState<ParentTodayScreen> {
   late DateTime _builtOn = DateUtils.dateOnly(ref.read(clockProvider)());
   // The day shown; null is Today.
   DateTime? _picked;
+  // The both-phones notes shown on this visit; they stay until the screen
+  // closes and are marked told, so the next visit has none.
+  final _told = <BothGiven>{};
 
   bool get _stale => DateUtils.dateOnly(ref.read(clockProvider)()) != _builtOn;
 
@@ -254,6 +257,17 @@ class _ParentTodayScreenState extends ConsumerState<ParentTodayScreen> {
         if (h.days.contains(weekday)) h,
     ];
     final name = data?.child?.name?.trim() ?? '';
+    final told = {
+      for (final job in data?.bothGiven ?? const <BothGiven>{})
+        if (job.day == picked) job,
+    }.difference(_told);
+    if (told.isNotEmpty) {
+      _told.addAll(told);
+      final progress = ref.read(progressRepositoryProvider);
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => unawaited(progress.toldBothGiven(told)),
+      );
+    }
     final header = isToday
         ? 'Today, $dayName'
         : picked == days[5]
@@ -654,6 +668,19 @@ class _ParentTodayScreenState extends ConsumerState<ParentTodayScreen> {
                   ),
             ],
           ),
+          if (_told.contains((day: day, taskId: task.id)))
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                'Both phones gave a sticker for this job. '
+                'Both stay in the book.',
+                style: _hind(
+                  13,
+                  FontWeight.w400,
+                  Colours.inkSoft,
+                ).copyWith(height: 1.3),
+              ),
+            ),
         ],
       ),
     );

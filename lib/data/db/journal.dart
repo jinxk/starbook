@@ -166,11 +166,13 @@ Future<List<Map<String, Object?>>> eventsBeyond(
 }
 
 /// Adds the [events] this phone does not hold yet, then works the tables out
-/// again. Throws when an event cannot be applied.
-Future<void> merge(
+/// again. Returns the jobs (week start, day, task) where a second sticker came
+/// to stay in this merge. Throws when an event cannot be applied.
+Future<Set<(String, String, String)>> merge(
   DatabaseExecutor e,
   List<Map<String, Object?>> events,
 ) async {
+  final before = await _extras(e);
   for (final row in events) {
     await e.insert('journal', {
       'id': row['id'],
@@ -181,7 +183,28 @@ Future<void> merge(
     }, conflictAlgorithm: ConflictAlgorithm.ignore);
   }
   await rebuild(e);
+  final after = await _extras(e);
+  return {
+    for (final MapEntry(:key, :value) in after.entries)
+      if (!before.containsKey(key)) value,
+  };
 }
+
+/// The live awards that do not count, by event, with their job.
+Future<Map<String, (String, String, String)>> _extras(
+  DatabaseExecutor e,
+) async => {
+  for (final r in await e.rawQuery(
+    'SELECT a.event, w.week_start, a.weekday, a.task_id FROM awards a '
+    'JOIN weeks w ON w.id = a.week_id '
+    'WHERE a.extra = 1 AND a.undone_at IS NULL',
+  ))
+    r['event']! as String: (
+      r['week_start']! as String,
+      r['weekday']! as String,
+      r['task_id']! as String,
+    ),
+};
 
 (String, int) _split(String id) {
   final i = id.lastIndexOf(':');
@@ -448,20 +471,31 @@ Future<void> _apply(DatabaseExecutor e, Map<String, Object?> event) async {
             )).firstOrNull;
       // An award already holds the place (two phones gave one, or an undo on
       // the other phone brought one back): the one applied first, the earlier
-      // in the shared order, counts. give() refuses a second give on one phone.
-      if (live != null) undone = at;
+      // in the shared order, counts. A sticker the child was shown stays in
+      // the book as an extra that counts for nothing; any other award is
+      // undone. give() refuses a second give on one phone.
+      final sticker = d['sticker'] as String?;
+      final extra = live != null && sticker != null;
+      if (live != null && sticker == null) undone = at;
       await e.insert('awards', {
         'week_id': week,
         'weekday': d['day']! as String,
         'task_id': d['task']! as String,
         'award_ref': d['award']! as String,
         'stars': d['stars']! as int,
-        'sticker': d['sticker'] as String?,
+        'sticker': sticker,
         'given_at': at,
         'undone_at': undone,
         'event': event['id']! as String,
+        'extra': extra ? 1 : 0,
       });
     case 'undo':
+      final job = (await e.query(
+        'awards',
+        columns: ['week_id', 'weekday', 'task_id'],
+        where: 'event = ? AND undone_at IS NULL',
+        whereArgs: [d['award']],
+      )).firstOrNull;
       await e.update(
         'awards',
         {'undone_at': at},
@@ -475,20 +509,40 @@ Future<void> _apply(DatabaseExecutor e, Map<String, Object?> event) async {
               where: 'event = ? AND undone_at IS NOT NULL',
               whereArgs: [d['restore']],
             )).firstOrNull;
-      // Not when an award from the other phone holds the place.
-      if (back != null &&
-          (await e.query(
-            'awards',
-            columns: ['id'],
-            where: _liveIn,
-            whereArgs: [back['week_id'], back['weekday'], back['task_id']],
-          )).isEmpty) {
-        await e.update(
+      if (back != null) {
+        // When an award from the other phone holds the place, a sticker comes
+        // back as an extra and any other award stays undone.
+        final held = (await e.query(
           'awards',
-          {'undone_at': null},
-          where: 'id = ?',
-          whereArgs: [back['id']],
-        );
+          columns: ['id'],
+          where: _liveIn,
+          whereArgs: [back['week_id'], back['weekday'], back['task_id']],
+        )).isNotEmpty;
+        if (!held || back['sticker'] != null) {
+          await e.update(
+            'awards',
+            {'undone_at': null, 'extra': held ? 1 : 0},
+            where: 'id = ?',
+            whereArgs: [back['id']],
+          );
+        }
+      }
+      // The award that counted is gone: the job's first extra counts now.
+      if (job != null) {
+        final whereJob = [job['week_id'], job['weekday'], job['task_id']];
+        if ((await e.query(
+          'awards',
+          columns: ['id'],
+          where: _liveIn,
+          whereArgs: whereJob,
+        )).isEmpty) {
+          await e.rawUpdate(
+            'UPDATE awards SET extra = 0 WHERE id = (SELECT MIN(id) FROM awards '
+            'WHERE week_id = ? AND weekday = ? AND task_id = ? '
+            'AND undone_at IS NULL AND extra = 1)',
+            whereJob,
+          );
+        }
       }
     case 'child':
       await e.insert('child', {
@@ -563,8 +617,10 @@ Future<void> _apply(DatabaseExecutor e, Map<String, Object?> event) async {
   }
 }
 
+// The award that counts for a job.
 const _liveIn =
-    'week_id = ? AND weekday = ? AND task_id = ? AND undone_at IS NULL';
+    'week_id = ? AND weekday = ? AND task_id = ? AND undone_at IS NULL '
+    'AND extra = 0';
 
 Future<int> _weekId(DatabaseExecutor e, Object? start) async {
   final rows = await e.query(

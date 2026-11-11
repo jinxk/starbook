@@ -17,7 +17,7 @@ import 'package:starbook/domain/pack/pack.dart';
 import 'package:starbook/domain/progress/progress.dart';
 import 'package:starbook/domain/repositories.dart';
 
-import 'store_test.dart' show builtRows, ok, packJson, seenFrom;
+import 'store_test.dart' show beforeExtra, builtRows, ok, packJson, seenFrom;
 
 /// One folder both phones see, as their sync app would keep it.
 class _Folder implements SharedFolder {
@@ -165,7 +165,7 @@ void main() {
     Future<List<Object?>> live(Database db) async => [
       for (final r in await db.query(
         'awards',
-        where: 'undone_at IS NULL',
+        where: 'undone_at IS NULL AND extra = 0',
         orderBy: 'task_id',
       ))
         (r['task_id'], r['award_ref']),
@@ -204,6 +204,113 @@ void main() {
 
     ok(await a.backup.restore(ok(await b.backup.export())));
     expect(await seenFrom(a.db), await seenFrom(b.db));
+  });
+
+  test('two phones that each gave a sticker for one job before they swap '
+      'both keep both stickers in the book, count the job once and tell the '
+      'parent once; a further swap doubles nothing, and a store or backup '
+      'from before keeps both stickers too', () async {
+    final a = await phone('a');
+    final b = await phone('b');
+    ok(await b.family.pair(ok(await a.family.showCode()).join(' ')));
+    Future<GivenAward> give(Phone p) async => ok(
+      await p.progress.give(
+        weekId: p.week,
+        weekday: Weekday.monday,
+        taskId: 't1',
+        awardRef: 'test.pack/sticker',
+      ),
+    );
+    at(1);
+    final fromA = await give(a);
+    at(2);
+    final fromB = await give(b);
+    Future<void> swap() async {
+      ok(await b.family.receive(ok(await a.family.send())));
+      ok(await a.family.receive(ok(await b.family.send())));
+    }
+
+    at(10);
+    await swap();
+    final job = (day: DateTime(m.year, m.month, m.day), taskId: 't1');
+    for (final p in [a, b]) {
+      expect(
+        ok(await p.progress.album()),
+        unorderedEquals([fromA.sticker, fromB.sticker]),
+      );
+      expect(ok(await p.progress.counters()).stickers, 1);
+      final counted = [
+        for (final g in ok(await p.progress.awardsFor(p.week)))
+          if (g.undoneAt == null) g.sticker,
+      ];
+      expect(counted, [fromA.sticker]);
+      expect(ok(await p.progress.bothGiven()), {job});
+      ok(await p.progress.toldBothGiven({job}));
+      expect(ok(await p.progress.bothGiven()), isEmpty);
+    }
+    expect(await seenFrom(a.db), await seenFrom(b.db));
+
+    final rows = await builtRows(a.db);
+    await swap();
+    expect(await builtRows(a.db), rows);
+    expect(ok(await a.progress.album()), hasLength(2));
+    expect(ok(await a.progress.bothGiven()), isEmpty);
+    expect(ok(await b.progress.bothGiven()), isEmpty);
+
+    // A replace takes the award that counts and Undo brings it back; B's
+    // sticker stays in the book.
+    final counted = ok(
+      await a.progress.awardsFor(a.week),
+    ).firstWhere((g) => g.undoneAt == null);
+    at(30);
+    final star = ok(
+      await a.progress.give(
+        weekId: a.week,
+        weekday: Weekday.monday,
+        taskId: 't1',
+        awardRef: 'test.pack/star',
+        replaces: counted.id,
+      ),
+    );
+    expect(ok(await a.progress.album()), [fromB.sticker]);
+    ok(await a.progress.undo(star.id, restore: counted.id));
+    expect(
+      ok(await a.progress.album()),
+      unorderedEquals([fromA.sticker, fromB.sticker]),
+    );
+    expect(
+      [
+        for (final g in ok(await a.progress.awardsFor(a.week)))
+          if (g.undoneAt == null) g.sticker,
+      ],
+      [fromA.sticker],
+    );
+
+    // Before version 5 the merge undid B's sticker.
+    void undoExtra(Map<String, Object?> r) {
+      if (r.remove('extra') == 1) r['undone_at'] = r['given_at'];
+    }
+
+    final backup = jsonDecode(ok(await b.backup.export())) as Map;
+    backup['starbookBackup'] = 4;
+    for (final r in backup['awards'] as List) {
+      undoExtra(r as Map<String, Object?>);
+    }
+    ok(await a.backup.restore(jsonEncode(backup)));
+    expect(await seenFrom(a.db), await seenFrom(b.db));
+
+    final path = '${dir.path}${Platform.pathSeparator}old.db';
+    await b.db.execute('VACUUM INTO ?', [path]);
+    final old = await databaseFactoryFfi.openDatabase(path);
+    await old.execute(
+      'UPDATE awards SET undone_at = given_at WHERE extra = 1 '
+      'AND undone_at IS NULL',
+    );
+    await beforeExtra(old);
+    await old.close();
+    final upgraded = ok(await openStore(databaseFactoryFfi, path));
+    addTearDown(upgraded.close);
+    expect(await seenFrom(upgraded), await seenFrom(b.db));
   });
 
   test('a phone restored from a backup older than an award it had received '

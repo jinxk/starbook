@@ -238,6 +238,7 @@ Praise is about what the child did, never about the child being clever. Nothing 
 | Parent today, habit list heading | Good habits (shown in capitals), with Tick on a habit not ticked that day, and the habit's sticker and Undo on a ticked one |
 | Parent today, habit offer after 20 ticked days | This habit looks steady. Keep it, or swap in a new habit? with Keep it, Sticker off and Swap habit |
 | Parent today, a habit with its daily sticker off | No daily sticker for this habit. with Sticker on |
+| Parent today, under a job both paired phones gave a sticker for, once on each phone after the file that found it (13, ink soft) | Both phones gave a sticker for this job. Both stay in the book. |
 | Parent today, award chips | ◐ Sticker (the only default award, one full-width chip; a star award has ★ in front, a sticker award ◐, a stamp nothing) |
 | Parent today, toast after an award | Sticker given for "(task text)", then Now tell (name) what was done, with a high five. (Now tell your child ... until a name is set), with Undo; on another day Sticker given for "(task text)" on Monday |
 | Parent today, toast after the tick that finishes a day's habits | All habits done for today. A new sticker is in the book., or All habits done for Monday. A new sticker is in the book. (no Undo) |

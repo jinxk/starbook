@@ -388,6 +388,9 @@ typedef KeptWeek = ({
   Map<DateTime, Set<String>> ticks,
 });
 
+/// A job where both paired phones gave a sticker: the date and the task.
+typedef BothGiven = ({DateTime day, String taskId});
+
 /// One date of a kept week with something marked: [day] is the sheet's day,
 /// null on a rest day; [jobs] are the tasks done that day, bonus ones too.
 typedef MarkedDay = ({

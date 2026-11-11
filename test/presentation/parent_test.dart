@@ -1750,6 +1750,43 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
+  testWidgets('parent today says under the job, for one visit, that both '
+      'phones gave a sticker for it', (tester) async {
+    _phone(tester);
+    await tester.pumpWidget(await _app(tester, _Player()));
+    await _settle(tester);
+    const note =
+        'Both phones gave a sticker for this job. Both stay in the book.';
+    final start = mondayOf(DateTime.now()).toIso8601String().substring(0, 10);
+    await tester.runAsync(
+      () => _db.insert('settings', {
+        'key': 'bothGiven',
+        'value': jsonEncode(['$start/${_today.name}/t1']),
+      }),
+    );
+    final router = ProviderScope.containerOf(
+      tester.element(find.byType(StarbookApp)),
+    ).read(routerProvider);
+    router.go('/parent');
+    await _settle(tester);
+    expect(find.text(note), findsOneWidget);
+    final y = tester.getTopLeft(find.text(note)).dy;
+    expect(y, greaterThan(tester.getTopLeft(find.text('Write A')).dy));
+    expect(y, lessThan(tester.getTopLeft(find.text('Count')).dy));
+
+    // A give reloads the screen; the note stays for this visit.
+    await tester.tap(find.widgetWithText(OutlinedButton, '★ Star').at(1));
+    await _settle(tester);
+    expect(find.text(note), findsOneWidget);
+
+    router.go('/');
+    await _settle(tester);
+    router.go('/parent');
+    await _settle(tester);
+    expect(find.text(note), findsNothing);
+    await tester.pump(const Duration(seconds: 7));
+  });
+
   testWidgets('the Settings and Credits rows keep label and value on one line '
       'at normal font size on a 360 x 640 phone', (tester) async {
     // The test font is wider than Hind, so load the real one for the widths.
