@@ -29,6 +29,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' show Either;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:starbook/data/db/store_db.dart';
+import 'package:starbook/data/repositories/sqlite_family_repository.dart';
 import 'package:starbook/data/repositories/sqlite_pack_repository.dart';
 import 'package:starbook/data/repositories/sqlite_progress_repository.dart';
 import 'package:starbook/data/repositories/sqlite_voice_repository.dart';
@@ -171,6 +172,7 @@ Future<Widget> _app(WidgetTester tester, {bool newSticker = false}) async {
         SqliteVoiceRepository(db, dir.path),
       ),
       progressRepositoryProvider.overrideWithValue(progress),
+      familyRepositoryProvider.overrideWithValue(SqliteFamilyRepository(db)),
       sfxProvider.overrideWithValue(Sfx(_Player())),
       speakerProvider.overrideWithValue(_Speaker()),
     ],

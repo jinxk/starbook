@@ -79,6 +79,9 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
     code: null,
     lastSent: null,
     lastReceived: null,
+    folder: null,
+    lastSynced: null,
+    folderFailed: false,
   );
 
   Future<void> _receive(Uint8List bytes) async {
@@ -128,6 +131,32 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
     }
   }
 
+  Future<void> _choose() async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      final family = ref.read(familyRepositoryProvider);
+      if (await family.chooseFolder() case Left(:final value)) {
+        _toast(_messenger, value.message);
+      }
+      await _refresh();
+      await ref.read(folderSyncsProvider.notifier).run();
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _stop() async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      await ref.read(familyRepositoryProvider).stopFolder();
+      await _refresh();
+    } finally {
+      _busy = false;
+    }
+  }
+
   Future<void> _pair() async {
     final paired = await context.push<bool>('/parent/family/pair');
     await _refresh();
@@ -149,6 +178,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(folderSyncsProvider, (_, _) => unawaited(_refresh()));
     final state = _state;
     final when = [
       'Last sent: ${state?.lastSent == null ? 'Not yet' : familyTime(state!.lastSent!)}',
@@ -191,6 +221,53 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
                           ghost: true,
                         ),
                       ),
+                      parentHeading('Shared folder'),
+                      _line('Use a folder your phones already sync'),
+                      if (state.folder case final folder?) ...[
+                        whiteRow(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                folder,
+                                style: hind(16, FontWeight.w500, Colours.ink),
+                              ),
+                              Text(
+                                state.folderFailed
+                                    ? 'Starbook cannot reach that folder. '
+                                          'Choose it again.'
+                                    : 'Sync on open',
+                                style: hind(
+                                  13,
+                                  FontWeight.w400,
+                                  Colours.inkSoft,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (state.folderFailed) ...[
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: parentButton('Choose a folder', _choose),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        _line(
+                          'Last synced: ${state.lastSynced == null ? 'Not yet' : familyTime(state.lastSynced!)}',
+                        ),
+                        whiteRow(
+                          onTap: _stop,
+                          child: Text(
+                            'Stop using this folder',
+                            style: hind(16, FontWeight.w500, Colours.ink),
+                          ),
+                        ),
+                      ] else
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: parentButton('Choose a folder', _choose),
+                        ),
                     ],
                   ],
                 ),

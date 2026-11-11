@@ -20,6 +20,7 @@ import 'package:starbook/data/repositories/sqlite_voice_repository.dart';
 import 'package:starbook/domain/failure.dart';
 import 'package:starbook/domain/pack/pack.dart';
 import 'package:starbook/domain/progress/progress.dart';
+import 'package:starbook/domain/repositories.dart';
 import 'package:starbook/domain/speaker.dart';
 import 'package:starbook/main.dart';
 import 'package:starbook/presentation/child/days.dart';
@@ -210,7 +211,9 @@ Future<Widget> _app(
       sfxProvider.overrideWithValue(Sfx(player)),
       speakerProvider.overrideWithValue(speaker ?? _Speaker()),
       randomProvider.overrideWithValue(_Miss()),
-      familyRepositoryProvider.overrideWithValue(SqliteFamilyRepository(db)),
+      familyRepositoryProvider.overrideWithValue(
+        SqliteFamilyRepository(db, folder: _Folder()),
+      ),
     ],
     child: const StarbookApp(),
   );
@@ -1926,8 +1929,9 @@ void main() {
   });
 
   testWidgets('a parent pairs this phone from More with the six words of the '
-      'other phone, and a file from it opened with Starbook passes the gate '
-      'and is added', (tester) async {
+      'other phone, a file from it opened with Starbook passes the gate and '
+      'is added, and a shared folder chosen there shows Sync on open until '
+      'it is stopped', (tester) async {
     _phone(tester);
     await tester.pumpWidget(await _app(tester, _Player()));
     await _settle(tester);
@@ -2000,5 +2004,34 @@ void main() {
     final child = await tester.runAsync(() => _db.query('child'));
     expect(child!.single['name'], 'Bo');
     await tester.pump(const Duration(seconds: 5));
+
+    await tester.ensureVisible(find.text('Choose a folder'));
+    await tester.tap(find.text('Choose a folder'));
+    await _load(tester);
+    await _settle(tester);
+    expect(find.text('Family'), findsOneWidget);
+    expect(find.text('Sync on open'), findsOneWidget);
+    expect(find.text('Last synced: Not yet'), findsNothing);
+    await tester.ensureVisible(find.text('Stop using this folder'));
+    await tester.tap(find.text('Stop using this folder'));
+    await _load(tester);
+    await _settle(tester);
+    expect(find.text('Sync on open'), findsNothing);
+    expect(find.text('Choose a folder'), findsOneWidget);
   });
+}
+
+class _Folder extends Fake implements SharedFolder {
+  @override
+  Future<({String uri, String name})?> pick() async =>
+      (uri: 'content://tree/family', name: 'Family');
+
+  @override
+  Future<List<FolderFile>> list(String uri) async => const [];
+
+  @override
+  Future<void> write(String uri, String name, Uint8List bytes) async {}
+
+  @override
+  Future<void> forget(String uri) async {}
 }

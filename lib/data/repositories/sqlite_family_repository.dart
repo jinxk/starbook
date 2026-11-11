@@ -3,7 +3,8 @@ import 'dart:math' show Random;
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:fpdart/fpdart.dart' show Either, Right, Unit, left, right, unit;
+import 'package:fpdart/fpdart.dart'
+    show Either, Left, Right, Unit, left, right, unit;
 import 'package:sqflite/sqflite.dart';
 
 import '../../domain/failure.dart';
@@ -114,13 +115,22 @@ const unreadable = Failure(
 const ownFile = Failure(
   'This file came from this phone. Open it on the other phone.',
 );
+const unreachable = Failure(
+  'Starbook cannot reach that folder. Choose it again.',
+);
+
+const _folderKeys =
+    "key IN ('folderUri', 'folderName', 'folderSynced', 'folderFailed', "
+    "'folderSeen', 'folderFile')";
 
 class SqliteFamilyRepository implements FamilyRepository {
-  SqliteFamilyRepository(this._db, {DateTime Function()? now})
+  SqliteFamilyRepository(this._db, {DateTime Function()? now, this._folder})
     : _now = now ?? DateTime.now;
 
   final Database _db;
   final DateTime Function() _now;
+  final SharedFolder? _folder;
+  Future<Either<Failure, bool>>? _syncing;
 
   Future<String?> _setting(DatabaseExecutor e, String key) async {
     final rows = await e.query('settings', where: 'key = ?', whereArgs: [key]);
@@ -144,6 +154,9 @@ class SqliteFamilyRepository implements FamilyRepository {
       code: code?.split(' '),
       lastSent: _time(await _setting(_db, 'familySent')),
       lastReceived: _time(await _setting(_db, 'familyReceived')),
+      folder: await _setting(_db, 'folderName'),
+      lastSynced: _time(await _setting(_db, 'folderSynced')),
+      folderFailed: await _setting(_db, 'folderFailed') != null,
     ));
   });
 
@@ -258,6 +271,117 @@ class SqliteFamilyRepository implements FamilyRepository {
       return left(unreadable);
     }
     return right(unit);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> chooseFolder() => guard(() async {
+    final folder = _folder;
+    final ({String uri, String name})? picked;
+    try {
+      picked = await folder?.pick();
+    } catch (_) {
+      return left(unreachable);
+    }
+    if (picked case (:final uri, :final name)) {
+      await _syncing;
+      final old = await _setting(_db, 'folderUri');
+      await _db.transaction((txn) async {
+        // The same folder again keeps what is known about its files.
+        await txn.delete(
+          'settings',
+          where: old == uri ? "key = 'folderFailed'" : _folderKeys,
+        );
+        await _put(txn, 'folderUri', uri);
+        await _put(txn, 'folderName', name);
+      });
+      if (old != null && old != uri) await _forget(old);
+    }
+    return right(unit);
+  });
+
+  @override
+  Future<Either<Failure, Unit>> stopFolder() => guard(() async {
+    await _syncing;
+    final old = await _setting(_db, 'folderUri');
+    await _db.delete('settings', where: _folderKeys);
+    if (old != null) await _forget(old);
+    return right(unit);
+  });
+
+  Future<void> _forget(String uri) async {
+    try {
+      await _folder?.forget(uri);
+    } catch (_) {}
+  }
+
+  @override
+  Future<Either<Failure, bool>> syncFolder() =>
+      _syncing ??= guard(_sync).whenComplete(() => _syncing = null);
+
+  Future<Either<Failure, bool>> _sync() async {
+    final folder = _folder;
+    final uri = await _setting(_db, 'folderUri');
+    if (folder == null ||
+        uri == null ||
+        await _setting(_db, 'familyCode') == null) {
+      return right(false);
+    }
+    final own = 'starbook-${await phoneId(_db)}.starbook-family';
+    // A restore gives the phone a new id; the file under its old id is its
+    // own and would otherwise be read as the other phone's.
+    final before = await _setting(_db, 'folderFile');
+    final seenText = await _setting(_db, 'folderSeen');
+    final seen = seenText == null
+        ? const <String, int>{}
+        : (jsonDecode(seenText) as Map).cast<String, int>();
+    final now = <String, int>{};
+    var merged = false;
+    try {
+      if (before != null && before != own) await folder.delete(uri, before);
+      final files = [
+        for (final f in await folder.list(uri))
+          if (f.name.endsWith('.starbook-family') &&
+              f.name != own &&
+              f.name != before)
+            f,
+      ]..sort((a, b) => a.modified.compareTo(b.modified));
+      for (final f in files) {
+        // A provider with no modified time gives 0, so such a file is read
+        // each time.
+        if (f.modified != 0 && seen[f.name] == f.modified) {
+          now[f.name] = f.modified;
+          continue;
+        }
+        final Uint8List bytes;
+        try {
+          bytes = await folder.read(uri, f.name);
+        } catch (_) {
+          // Still being written or not downloaded yet: tried again next time.
+          continue;
+        }
+        now[f.name] = f.modified;
+        if ((await receive(bytes)).isRight()) merged = true;
+      }
+      switch (await send()) {
+        case Left(:final value):
+          return left(value);
+        case Right(:final value):
+          await folder.write(uri, own, value);
+      }
+    } catch (_) {
+      if (await _setting(_db, 'folderUri') == uri) {
+        await _put(_db, 'folderFailed', '1');
+      }
+      return left(unreachable);
+    }
+    if (await _setting(_db, 'folderUri') != uri) return right(merged);
+    await _db.transaction((txn) async {
+      await _put(txn, 'folderSeen', jsonEncode(now));
+      await _put(txn, 'folderFile', own);
+      await _put(txn, 'folderSynced', '${_now().millisecondsSinceEpoch}');
+      await txn.delete('settings', where: "key = 'folderFailed'");
+    });
+    return right(merged);
   }
 
   _File _read(String text) {
