@@ -156,6 +156,40 @@ void main() {
     expect(await seenFrom(a.db), await seenFrom(b.db));
   });
 
+  test('a phone restored from a backup older than an award it had received '
+      'gets the award back from the other phone', () async {
+    final a = await phone('a');
+    final b = await phone('b');
+    ok(await b.family.pair(ok(await a.family.showCode()).join(' ')));
+    final old = ok(await b.backup.export());
+    at(1);
+    ok(
+      await a.progress.give(
+        weekId: a.week,
+        weekday: Weekday.monday,
+        taskId: 't1',
+        awardRef: 'test.pack/star',
+      ),
+    );
+    at(2);
+    ok(await b.family.receive(ok(await a.family.send())));
+    ok(await a.family.receive(ok(await b.family.send())));
+    at(3);
+    ok(await a.progress.editTask(a.week, 't1', 'Write B'));
+    ok(await b.backup.restore(old));
+
+    // A sends first and, going by B's last file, sends only the edit.
+    at(4);
+    ok(await b.family.receive(ok(await a.family.send())));
+    ok(await a.family.receive(ok(await b.family.send())));
+    ok(await b.family.receive(ok(await a.family.send())));
+    expect(
+      await b.db.query('awards', where: 'undone_at IS NULL'),
+      hasLength(1),
+    );
+    expect(await seenFrom(b.db), await seenFrom(a.db));
+  });
+
   test('an award given and undone on one phone and given later on the other '
       'counts the same on both, tasks added on both are listed in the same '
       'order, and an untick made with the clock set back still wins on both '

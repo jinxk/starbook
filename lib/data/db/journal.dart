@@ -70,12 +70,22 @@ Future<String> record(
   return row['id']! as String;
 }
 
-/// The highest event number held from each phone.
+/// For each phone, the highest event number held with every number below it
+/// held too. A phone restored from an older backup can hold a later event
+/// without an earlier one, and the other phone has to send it again.
 Future<Map<String, int>> heldNumbers(DatabaseExecutor e) async {
-  final held = <String, int>{};
+  final numbers = <String, Set<int>>{};
   for (final r in await e.query('journal', columns: ['id'])) {
     final (phone, n) = _split(r['id']! as String);
-    if (n > (held[phone] ?? 0)) held[phone] = n;
+    (numbers[phone] ??= {}).add(n);
+  }
+  final held = <String, int>{};
+  for (final MapEntry(key: phone, value: ns) in numbers.entries) {
+    var n = 0;
+    while (ns.contains(n + 1)) {
+      n++;
+    }
+    if (n > 0) held[phone] = n;
   }
   return held;
 }
