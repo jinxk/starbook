@@ -71,7 +71,7 @@ python -m venv .venv
 .venv\Scripts\python render.py --engine kokoro --voice af_heart --language en --speed 0.9 --id starbook.voice.heart --title Heart --credit "Voice made with Kokoro-82M (Apache-2.0), voice af_heart." --packs ..\..\packs --out ..\..\assets\voices\heart.starbook-voice --from ..\..\assets\voices\heart.starbook-voice --spoken spoken\starbook.voice.heart.json --revision <n>
 ```
 
-`<n>` is the pack's revision: 21 today, one more when a line changes.
+`<n>` is the pack's revision: 23 today, one more when a line changes.
 
 `--revision` defaults to 1 and `--license` to `CC0-1.0`.
 

@@ -99,6 +99,7 @@ SPOKEN = {
     "Open 'Sound it out: a'. Read cat and mat.": "Open 'Sound it out: [a](/ˈA/)'. Read cat and mat.",
     "Open 'Sound it out: a'. Read the cards to Papa.": "Open 'Sound it out: [a](/ˈA/)'. Read the cards to Papa.",
     "Open 'Sound it out: a'. Read your best three.": "Open 'Sound it out: [a](/ˈA/)'. Read your best three.",
+    "Open 'a as in cat'. Say each word slowly.": "Open '[a](/ˈA/) as in cat'. Say each word slowly.",
     # Sound it out cards: each sound, then the word.
     "aaa... t. at.": "[aaa](/æːː/)... [t](/t/). at.",
     "sss... aaa... t. sat.": "[sss](/sːː/)... [aaa](/æːː/)... [t](/t/). sat.",
