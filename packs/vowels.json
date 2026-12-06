@@ -1,7 +1,7 @@
 {
   "starbook": 1,
   "id": "starbook.vowels",
-  "revision": 4,
+  "revision": 5,
   "title": "Short vowel word books",
   "author": "Starbook",
   "license": "CC0-1.0",
@@ -608,6 +608,179 @@
           "picture": "sun",
           "group": "First sound",
           "say": "Sun, sock, soap. They all start the same way."
+        }
+      ]
+    },
+    {
+      "id": "sound-it-out-a",
+      "title": "Sound it out: a",
+      "colour": "tomato",
+      "cards": [
+        {
+          "big": "a t",
+          "word": "at",
+          "say": "aaa... t. at."
+        },
+        {
+          "big": "s a t",
+          "word": "sat",
+          "say": "sss... aaa... t. sat."
+        },
+        {
+          "big": "m a t",
+          "word": "mat",
+          "say": "mmm... aaa... t. mat."
+        },
+        {
+          "big": "c a t",
+          "word": "cat",
+          "say": "c... aaa... t. cat."
+        },
+        {
+          "big": "h a t",
+          "word": "hat",
+          "say": "h... aaa... t. hat."
+        },
+        {
+          "big": "m a p",
+          "word": "map",
+          "say": "mmm... aaa... p. map."
+        },
+        {
+          "big": "p a n",
+          "word": "pan",
+          "say": "p... aaa... nnn. pan."
+        },
+        {
+          "big": "t a p",
+          "word": "tap",
+          "say": "t... aaa... p. tap."
+        }
+      ]
+    },
+    {
+      "id": "sound-it-out-i",
+      "title": "Sound it out: i",
+      "colour": "leaf",
+      "cards": [
+        {
+          "big": "i t",
+          "word": "it",
+          "say": "iii... t. it."
+        },
+        {
+          "big": "s i t",
+          "word": "sit",
+          "say": "sss... iii... t. sit."
+        },
+        {
+          "big": "p i n",
+          "word": "pin",
+          "say": "p... iii... nnn. pin."
+        },
+        {
+          "big": "t i n",
+          "word": "tin",
+          "say": "t... iii... nnn. tin."
+        },
+        {
+          "big": "t i p",
+          "word": "tip",
+          "say": "t... iii... p. tip."
+        },
+        {
+          "big": "p i g",
+          "word": "pig",
+          "say": "p... iii... g. pig."
+        },
+        {
+          "big": "d i g",
+          "word": "dig",
+          "say": "d... iii... g. dig."
+        },
+        {
+          "big": "b i g",
+          "word": "big",
+          "say": "b... iii... g. big."
+        }
+      ]
+    },
+    {
+      "id": "sound-it-out-oue",
+      "title": "Sound it out: o, u, e",
+      "colour": "sky",
+      "cards": [
+        {
+          "big": "d o g",
+          "word": "dog",
+          "group": "o",
+          "say": "d... ooo... g. dog."
+        },
+        {
+          "big": "p o t",
+          "word": "pot",
+          "group": "o",
+          "say": "p... ooo... t. pot."
+        },
+        {
+          "big": "t o p",
+          "word": "top",
+          "group": "o",
+          "say": "t... ooo... p. top."
+        },
+        {
+          "big": "h o p",
+          "word": "hop",
+          "group": "o",
+          "say": "h... ooo... p. hop."
+        },
+        {
+          "big": "s u n",
+          "word": "sun",
+          "group": "u",
+          "say": "sss... uuu... nnn. sun."
+        },
+        {
+          "big": "b u s",
+          "word": "bus",
+          "group": "u",
+          "say": "b... uuu... sss. bus."
+        },
+        {
+          "big": "c u p",
+          "word": "cup",
+          "group": "u",
+          "say": "c... uuu... p. cup."
+        },
+        {
+          "big": "b u g",
+          "word": "bug",
+          "group": "u",
+          "say": "b... uuu... g. bug."
+        },
+        {
+          "big": "h e n",
+          "word": "hen",
+          "group": "e",
+          "say": "h... eee... nnn. hen."
+        },
+        {
+          "big": "t e n",
+          "word": "ten",
+          "group": "e",
+          "say": "t... eee... nnn. ten."
+        },
+        {
+          "big": "p e n",
+          "word": "pen",
+          "group": "e",
+          "say": "p... eee... nnn. pen."
+        },
+        {
+          "big": "b e d",
+          "word": "bed",
+          "group": "e",
+          "say": "b... eee... d. bed."
         }
       ]
     }
