@@ -568,7 +568,7 @@ void main() {
   });
 
   test('each Sound it out card shows its letters apart, has no picture, says '
-      'each sound then the word using only the sounds ruled in u78, and every '
+      'each sound then the word using only the 15 sounds checked by ear, and every '
       'card and title has a Heart clip', () {
     final json =
         jsonDecode(File('packs/vowels.json').readAsStringSync())
@@ -597,8 +597,7 @@ void main() {
       for (final c in (voice['clips'] as List).cast<Map<String, dynamic>>())
         c['text'] as String,
     };
-    // Held sounds are held; stops are said once. Each has a phoneme hint in
-    // tool/voice/render.py.
+    // Held sounds are held; stops are said once.
     const sounds = {
       'm': 'mmm', 's': 'sss', 'n': 'nnn', //
       'a': 'aaa', 'i': 'iii', 'o': 'ooo', 'u': 'uuu', 'e': 'eee',
