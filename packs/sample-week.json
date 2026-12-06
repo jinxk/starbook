@@ -1,7 +1,7 @@
 {
   "starbook": 1,
   "id": "starbook.sample-week",
-  "revision": 16,
+  "revision": 17,
   "title": "Sample weeks",
   "author": "Starbook",
   "license": "CC0-1.0",
@@ -1827,7 +1827,7 @@
       "title": "Little learner week 9",
       "intro": "Three little jobs each day, and a story together.",
       "letters": ["c", "w"],
-      "next": "sound-it-out-1",
+      "next": "little-learner",
       "days": [
         {
           "weekday": "monday",
@@ -4074,6 +4074,21 @@
           "picture": "roti"
         }
       ]
+    }
+  ],
+  "courses": [
+    {
+      "id": "letter-sounds",
+      "title": "Letter sounds",
+      "about": "Every letter and its sound, counting to 10. 9 weeks.",
+      "sheets": ["little-learner", "little-learner-2", "little-learner-3", "little-learner-4", "little-learner-5", "little-learner-6", "little-learner-7", "little-learner-8", "little-learner-9"],
+      "then": "sound-it-out"
+    },
+    {
+      "id": "sound-it-out",
+      "title": "Sound it out",
+      "about": "Join sounds into words, then read first words in stories. 8 weeks.",
+      "sheets": ["sound-it-out-1", "sound-it-out-2", "sound-it-out-3", "sound-it-out-4", "sound-it-out-5", "sound-it-out-6", "sound-it-out-7", "sound-it-out-8"]
     }
   ]
 }

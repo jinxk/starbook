@@ -229,6 +229,7 @@ class _Validator {
         'milestones',
         'wordbooks',
         'stories',
+        'courses',
       ],
     );
     _opt(m, at, 'starbook', (v, p) {
@@ -279,6 +280,78 @@ class _Validator {
       'stories',
       (v, p) => _objects(v, p, (item, ip) => _story(item, ip, stories)),
     );
+    final next = <String, Object?>{
+      if (m['sheets'] case final List list)
+        for (final s in list)
+          if (s case {'id': final String id}) id: s['next'],
+    };
+    _opt(m, at, 'courses', (v, p) {
+      final ids = <String>{};
+      final inCourse = <String, String>{};
+      _objects(v, p, (item, ip) => _course(item, ip, ids, next, inCourse));
+      if (v is! List) return;
+      for (final (i, item) in v.indexed) {
+        final then = item is Map ? item['then'] : null;
+        if (then is String &&
+            _idPattern.hasMatch(then) &&
+            !ids.contains(then)) {
+          _err('$p[$i].then', '"$then" is not a course in this pack');
+        }
+      }
+    });
+  }
+
+  /// [next] maps each sheet id of the pack to its `next`; [inCourse] maps a
+  /// sheet already in a course to where that course is.
+  void _course(
+    Object? v,
+    String at,
+    Set<String> ids,
+    Map<String, Object?> next,
+    Map<String, String> inCourse,
+  ) {
+    final m = _object(
+      v,
+      at,
+      ['id', 'title', 'sheets'],
+      ['id', 'title', 'about', 'sheets', 'then'],
+    );
+    if (m == null) return;
+    _id(m, at, ids);
+    _opt(m, at, 'title', _text);
+    _opt(m, at, 'about', (v, p) => _line(v, p, 80));
+    _opt(m, at, 'then', _ref);
+    _opt(m, at, 'sheets', (v, p) {
+      final list = _list(v, p, nonEmpty: true);
+      if (list == null) return;
+      final seen = <String>{};
+      final good = <String>[];
+      for (final (i, item) in list.indexed) {
+        final ip = '$p[$i]';
+        if (!_itemId(item, ip)) return;
+        final id = item as String;
+        if (!next.containsKey(id)) {
+          _err(ip, '"$id" is not a sheet in this pack');
+        } else if (!seen.add(id)) {
+          _err(ip, '"$id" is already used');
+        } else if (inCourse.containsKey(id)) {
+          _err(ip, '"$id" is already in ${inCourse[id]}');
+        } else {
+          inCourse[id] = at;
+          good.add(id);
+          continue;
+        }
+        return;
+      }
+      for (final (i, id) in good.indexed) {
+        final last = i == good.length - 1;
+        final want = last ? good.first : good[i + 1];
+        final has = next[id];
+        if (has != want && !(last && has == null)) {
+          _err('$p[$i]', 'next is not $want');
+        }
+      }
+    });
   }
 
   void _sheet(Object? v, String at, Set<String> ids) {

@@ -52,6 +52,10 @@
     "stories": {
       "type": "array",
       "items": { "$ref": "#/$defs/story" }
+    },
+    "courses": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/course" }
     }
   },
   "$defs": {
@@ -363,6 +367,27 @@
           "additionalProperties": { "$ref": "#/$defs/say" }
         },
         "credit": { "$ref": "#/$defs/credit" }
+      }
+    },
+    "course": {
+      "description": "Sheets of this pack that run one a week, in order. The app checks that each sheet but the last has next set to the following sheet, that the last sheet's next is the first sheet or absent, and that a sheet sits in at most one course.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "sheets"],
+      "properties": {
+        "id": { "$ref": "#/$defs/itemId" },
+        "title": { "$ref": "#/$defs/text" },
+        "about": { "description": "One line for the parent, never shown to the child.", "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$" },
+        "sheets": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/itemId" }
+        },
+        "then": {
+          "description": "The course that starts after a week of this course's last sheet: a course id in this pack or pack-id/course-id. When that course is not installed, this course starts again.",
+          "$ref": "#/$defs/itemRef"
+        }
       }
     }
   }

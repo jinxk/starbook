@@ -50,9 +50,11 @@ class SqliteProgressRepository implements ProgressRepository {
   });
 
   /// Stores the week of [start]; false when no sheet is installed. A sheet that
-  /// the week before used moves on to its next sheet. A sheet the parent picked
-  /// since then differs from that week's, so it starts as it is. Only weeks the
-  /// app opened are stored, so a gap moves on one sheet and skips none.
+  /// the week before used moves on to its next sheet, or at a course's end to
+  /// the first sheet of its `then` course when installed. A sheet the parent
+  /// picked since then differs from that week's, so it starts as it is. Only
+  /// weeks the app opened are stored, so a gap moves on one sheet and skips
+  /// none.
   Future<bool> _startWeek(Transaction txn, String start) async {
     final stored = await txn.query(
       'weeks',
@@ -72,11 +74,11 @@ class SqliteProgressRepository implements ProgressRepository {
       orderBy: 'week_start DESC',
       limit: 1,
     );
-    final next = pack.sheets.where((s) => s.id == sheet.next).firstOrNull;
-    if (next != null &&
+    final after = sheetAfter(_packs.installed, pack, sheet);
+    if (after != null &&
         before.firstOrNull?['sheet_ref'] == '${pack.id}/${sheet.id}') {
-      sheet = next;
-      await record(txn, 'sheet', {'ref': '${pack.id}/${next.id}'}, _now());
+      (pack, sheet) = after;
+      await record(txn, 'sheet', {'ref': '${pack.id}/${sheet.id}'}, _now());
     }
     final packRows = await txn.query(
       'packs',

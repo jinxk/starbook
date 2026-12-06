@@ -38,6 +38,15 @@ Pack _pack(_Json m) => Pack(
   milestones: _all(m['milestones'], _milestone),
   wordBooks: _all(m['wordbooks'], _wordBook),
   stories: _all(m['stories'], _story),
+  courses: _all(m['courses'], _course),
+);
+
+Course _course(_Json m) => Course(
+  id: m['id'] as String,
+  title: m['title'] as String,
+  about: (m['about'] as String?)?.trim(),
+  sheets: [for (final s in m['sheets'] as List) s as String],
+  then: m['then'] as String?,
 );
 
 /// For a sheet already validated as part of an installed pack.

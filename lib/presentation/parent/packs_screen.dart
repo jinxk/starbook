@@ -331,8 +331,8 @@ class _PacksScreenState extends ConsumerState<PacksScreen> {
         '${_n(tasks, 'task', 'tasks')}';
   }
 
-  String _sheetBelow(Pack pack, Sheet sheet) {
-    final next = pack.sheets.where((s) => s.id == sheet.next).firstOrNull;
+  String _sheetBelow(List<Pack> installed, Pack pack, Sheet sheet) {
+    final next = sheetAfter(installed, pack, sheet)?.$2;
     return next == null ? pack.title : '${pack.title} · next: ${next.title}';
   }
 
@@ -585,7 +585,7 @@ class _PacksScreenState extends ConsumerState<PacksScreen> {
                           for (final sheet in pack.sheets)
                             _choice(
                               sheet.title,
-                              _sheetBelow(pack, sheet),
+                              _sheetBelow(installed, pack, sheet),
                               _active == '${pack.id}/${sheet.id}',
                               () => _use('${pack.id}/${sheet.id}'),
                             ),

@@ -19,7 +19,8 @@ The machine-readable schema is [`schema/pack.schema.json`](../schema/pack.schema
   "awards": [],
   "milestones": [],
   "wordbooks": [],
-  "stories": []
+  "stories": [],
+  "courses": []
 }
 ```
 
@@ -32,6 +33,7 @@ The machine-readable schema is [`schema/pack.schema.json`](../schema/pack.schema
 | `language` | no | BCP 47 tag used for read-aloud (`en-IN`, `en-GB`, `hi-IN`). Default `en-IN`. Any item can override it. |
 | `author`, `license` | no | Shown in the parent area. Default packs are CC0. |
 | `sheets`, `awards`, `milestones`, `wordbooks`, `stories` | no | Any mix. A pack can hold just one story. |
+| `courses` | no | Names runs of sheets and what comes after them. See Courses. |
 
 Sheets, tasks, awards, milestones, word books and stories each have an `id` that is unique within its list in that pack. Task ids are unique across a whole sheet, day tasks and `everyDay` tasks together. Each also needs its text: `title`, or `text` for tasks and `label` for awards. Cards need `word`; days are keyed by `weekday`. Items from other packs are referred to as `pack-id/item-id`; items in the same pack by `item-id` alone.
 
@@ -104,6 +106,37 @@ Anything shown to the child is read aloud: from a voice pack clip when one match
 | `next` | Optional. The `id` of the sheet in this pack that starts the week after this one, for example `"week-2"`. A sheet that is not in the pack is refused on import. A chain may loop back to an earlier sheet. With no `next` the sheet repeats. If the app stays closed for whole weeks it moves on one sheet, so no week is skipped. A parent who picks another sheet on Packs wins, and the chain goes on from that sheet. Older app versions refuse a pack with this field. |
 
 A day is done when every task in it (not counting bonus tasks) has an award. A day whose tasks are all bonus counts as done with no award. The week is done when every day in `days` is done.
+
+## Courses
+
+A course is a run of sheets in this pack, one a week, with a name. `then` says which course starts after it.
+
+```json
+"courses": [
+  {
+    "id": "letter-sounds",
+    "title": "Letter sounds",
+    "about": "Every letter and its sound, counting to 10. 9 weeks.",
+    "sheets": ["little-learner", "little-learner-2", "little-learner-3"],
+    "then": "sound-it-out"
+  },
+  {
+    "id": "sound-it-out",
+    "title": "Sound it out",
+    "sheets": ["sound-it-out-1", "sound-it-out-2"]
+  }
+]
+```
+
+| Field | Notes |
+|---|---|
+| `id` | Unique among the pack's courses. Another pack refers to it as `pack-id/course-id`. |
+| `title` | The course name for the parent. |
+| `about` | Optional. One line for the parent, 80 characters at most. Never shown to the child. |
+| `sheets` | One or more sheet ids of this pack, in order, no repeats. A sheet sits in at most one course. Each sheet but the last must have `next` set to the following sheet, and the last sheet's `next` must be the first sheet or left out. A pack that breaks this is refused with a line such as `courses[0].sheets[1]: next is not little-learner-3`. |
+| `then` | Optional. A course id in this pack, or `pack-id/course-id` for a course in another pack. When a week of the course's last sheet ends and that course is installed, the next week starts its first sheet. When it is not installed, the course starts again through `next`. |
+
+Sheets that are in no course work as before. The rules for `next` still hold inside a course: a closed app moves on one sheet, and a sheet the parent picked on Packs starts as it is, even at the end of a course. Older app versions refuse a pack with this field.
 
 ## Awards
 

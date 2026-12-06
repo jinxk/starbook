@@ -44,6 +44,7 @@ class Pack {
     this.milestones = const [],
     this.wordBooks = const [],
     this.stories = const [],
+    this.courses = const [],
   });
 
   final String id;
@@ -57,6 +58,48 @@ class Pack {
   final List<Milestone> milestones;
   final List<WordBook> wordBooks;
   final List<Story> stories;
+  final List<Course> courses;
+}
+
+/// Sheets in order, one a week; [then] is a course id in this pack or
+/// pack-id/course-id.
+class Course {
+  const Course({
+    required this.id,
+    required this.title,
+    required this.sheets,
+    this.about,
+    this.then,
+  });
+
+  final String id;
+  final String title;
+  final String? about;
+  final List<String> sheets;
+  final String? then;
+}
+
+/// The sheet that starts the week after a week of [sheet], or null when the
+/// sheet repeats. At the end of a course whose `then` course is in
+/// [installed], that course's first sheet; otherwise the sheet's `next`.
+(Pack, Sheet)? sheetAfter(List<Pack> installed, Pack pack, Sheet sheet) {
+  final course = pack.courses
+      .where((c) => c.sheets.last == sheet.id)
+      .firstOrNull;
+  final then = course?.then;
+  if (then != null) {
+    final slash = then.indexOf('/');
+    final packId = slash < 0 ? pack.id : then.substring(0, slash);
+    final courseId = slash < 0 ? then : then.substring(slash + 1);
+    for (final p in installed.where((p) => p.id == packId)) {
+      for (final c in p.courses.where((c) => c.id == courseId)) {
+        final first = p.sheets.where((s) => s.id == c.sheets.first);
+        if (first.isNotEmpty) return (p, first.first);
+      }
+    }
+  }
+  final next = pack.sheets.where((s) => s.id == sheet.next).firstOrNull;
+  return next == null ? null : (pack, next);
 }
 
 class Sheet {

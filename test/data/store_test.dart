@@ -395,6 +395,92 @@ void main() {
     });
   });
 
+  test('at the end of a course the week takes its then course when that is '
+      'installed, from another pack too, else the course loops; a sheet '
+      'picked since last week still wins', () async {
+    Map<String, dynamic> sheet(String id, String? next) => {
+      'id': id,
+      'title': id,
+      'next': ?next,
+      'days': [
+        {
+          'weekday': 'monday',
+          'title': 'Mon',
+          'tasks': [
+            {'id': 't1', 'text': 'Write $id'},
+          ],
+        },
+      ],
+    };
+    // one: a -> b, then other/two; two: x.
+    final first = jsonEncode({
+      'starbook': 1,
+      'id': 'first',
+      'revision': 1,
+      'title': 'First',
+      'sheets': [sheet('a', 'b'), sheet('b', 'a')],
+      'courses': [
+        {
+          'id': 'one',
+          'title': 'One',
+          'sheets': ['a', 'b'],
+          'then': 'other/two',
+        },
+      ],
+    });
+    final other = jsonEncode({
+      'starbook': 1,
+      'id': 'other',
+      'revision': 1,
+      'title': 'Other',
+      'sheets': [sheet('x', null)],
+      'courses': [
+        {
+          'id': 'two',
+          'title': 'Two',
+          'sheets': ['x'],
+        },
+      ],
+    });
+    var now = DateTime.now();
+    final packs = SqlitePackRepository(db);
+    final progress = SqliteProgressRepository(db, packs, now: () => now);
+    Future<Week> nextWeek() async {
+      now = now.add(const Duration(days: 7));
+      return ok(await progress.currentWeek())!;
+    }
+
+    await packs.install(first);
+    expect(ok(await progress.currentWeek())!.sheetRef, 'first/a');
+    expect((await nextWeek()).sheetRef, 'first/b');
+    expect((await nextWeek()).sheetRef, 'first/a');
+    expect((await nextWeek()).sheetRef, 'first/b');
+
+    await packs.install(other);
+    ok(await progress.setActiveSheet('first/a'));
+    expect((await nextWeek()).sheetRef, 'first/a');
+    expect((await nextWeek()).sheetRef, 'first/b');
+    final moved = await nextWeek();
+    expect(moved.sheetRef, 'other/x');
+    expect(moved.sheet.days.single.tasks.single.text, 'Write x');
+    expect(ok(await progress.activeSheet()), 'other/x');
+    expect((await nextWeek()).sheetRef, 'other/x');
+  });
+
+  test("the sample pack's Little learner week 9 leads to Sound it out week 1 "
+      'through its course', () async {
+    var now = DateTime.now();
+    final packs = SqlitePackRepository(db);
+    final progress = SqliteProgressRepository(db, packs, now: () => now);
+    await packs.start([File('packs/sample-week.json').readAsStringSync()]);
+    ok(await progress.setActiveSheet('starbook.sample-week/little-learner-9'));
+    ok(await progress.currentWeek());
+    now = now.add(const Duration(days: 7));
+    final week = ok(await progress.currentWeek())!;
+    expect(week.sheetRef, 'starbook.sample-week/sound-it-out-1');
+    expect(week.sheet.letters, ['m', 'a']);
+  });
+
   test("a fresh install starts the sample pack's Little learner week, and the "
       "week's saved sheet keeps its letters on a new repository", () async {
     final packs = SqlitePackRepository(db);
@@ -418,6 +504,7 @@ void main() {
     final text = File('packs/sample-week.json').readAsStringSync();
     final old = jsonDecode(text) as Map<String, dynamic>
       ..['revision'] = 4
+      ..remove('courses')
       ..['sheets'] = [
         for (final s in (jsonDecode(text) as Map)['sheets'] as List)
           if ((s as Map)['id'] == 'superstar-week') s,
