@@ -131,6 +131,51 @@ void _phone(WidgetTester tester) {
 
 late Database _db;
 
+/// Courses First (one, two) then Second (three); four leads to five, in no
+/// course.
+final _chainPack = jsonEncode({
+  'starbook': 1,
+  'id': 'chain',
+  'revision': 1,
+  'title': 'Chain',
+  'sheets': [
+    for (final (id, title, next) in [
+      ('one', 'Week 1', 'two'),
+      ('two', 'Week 2', null),
+      ('three', 'Week 3', null),
+      ('four', 'Week 4', 'five'),
+      ('five', 'Week 5', null),
+    ])
+      {
+        'id': id,
+        'title': title,
+        'next': ?next,
+        'days': [
+          {
+            'weekday': 'monday',
+            'title': 'Mon',
+            'tasks': [
+              {'id': 't1', 'text': 'Write'},
+            ],
+          },
+        ],
+      },
+  ],
+  'courses': [
+    {
+      'id': 'first',
+      'title': 'First',
+      'sheets': ['one', 'two'],
+      'then': 'second',
+    },
+    {
+      'id': 'second',
+      'title': 'Second',
+      'sheets': ['three'],
+    },
+  ],
+});
+
 Future<Widget> _app(
   WidgetTester tester,
   _Player player, {
@@ -143,6 +188,7 @@ Future<Widget> _app(
   List<Object>? awards,
   List<Object>? tasks,
   List<String> morePacks = const [],
+  DateTime Function()? now,
 }) async {
   final (db, packs) = (await tester.runAsync(() async {
     final db = (await openStore(
@@ -208,8 +254,11 @@ Future<Widget> _app(
         SqliteVoiceRepository(db, Directory.systemTemp.path),
       ),
       progressRepositoryProvider.overrideWithValue(
-        noWrites ? _NoWrites(db, packs) : SqliteProgressRepository(db, packs),
+        noWrites
+            ? _NoWrites(db, packs)
+            : SqliteProgressRepository(db, packs, now: now ?? DateTime.now),
       ),
+      if (now != null) clockProvider.overrideWithValue(now),
       sfxProvider.overrideWithValue(Sfx(player)),
       speakerProvider.overrideWithValue(speaker ?? _Speaker()),
       randomProvider.overrideWithValue(_Miss()),
@@ -1478,12 +1527,13 @@ void main() {
 
   testWidgets('every screen fits a 360 x 640 phone and an 800 x 1280 tablet '
       'with no overflow, and every control has a screen-reader label; Family '
-      'phones, Pair another phone, Past weeks and the sticker book also fit at '
-      'font size 2', (tester) async {
+      'phones, Pair another phone, Past weeks, Courses and the sticker book '
+      'also fit at font size 2', (tester) async {
     final semantics = tester.ensureSemantics();
     final app = await _app(
       tester,
       _Player(),
+      morePacks: [File('packs/sample-week.json').readAsStringSync()],
       habits: [
         {'id': 'teeth', 'text': 'I brushed my teeth', 'picture': 'toothbrush'},
       ],
@@ -1599,6 +1649,7 @@ void main() {
         '/gate',
         '/parent',
         '/parent/packs',
+        '/parent/courses',
         '/parent/week',
         '/parent/habits',
         '/parent/habits/new',
@@ -1642,6 +1693,7 @@ void main() {
       '/stickers',
       '/parent/family',
       '/parent/family/pair',
+      '/parent/courses',
       '/parent/past',
       '/parent/past/$pastWeek',
     ]) {
@@ -1662,71 +1714,105 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('Packs names the next sheet of a sheet that has one, and at a '
-      "course's end the first sheet of its then course", (tester) async {
+  testWidgets('Packs names the course and week of a sheet in a course, and the '
+      'next sheet of any other sheet that has one', (tester) async {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final day = {
-      'weekday': 'monday',
-      'title': 'Mon',
-      'tasks': [
-        {'id': 't1', 'text': 'Write'},
-      ],
-    };
     await tester.pumpWidget(
-      await _app(
-        tester,
-        _Player(),
-        morePacks: [
-          jsonEncode({
-            'starbook': 1,
-            'id': 'chain',
-            'revision': 1,
-            'title': 'Chain',
-            'sheets': [
-              {
-                'id': 'one',
-                'title': 'Week 1',
-                'next': 'two',
-                'days': [day],
-              },
-              {
-                'id': 'two',
-                'title': 'Week 2',
-                'days': [day],
-              },
-              {
-                'id': 'three',
-                'title': 'Week 3',
-                'days': [day],
-              },
-            ],
-            'courses': [
-              {
-                'id': 'first',
-                'title': 'First',
-                'sheets': ['one', 'two'],
-                'then': 'second',
-              },
-              {
-                'id': 'second',
-                'title': 'Second',
-                'sheets': ['three'],
-              },
-            ],
-          }),
-        ],
-      ),
+      await _app(tester, _Player(), morePacks: [_chainPack]),
     );
     await _settle(tester);
     ProviderScope.containerOf(
       tester.element(find.byType(StarbookApp)),
     ).read(routerProvider).go('/parent/packs');
     await _settle(tester);
-    expect(find.text('Chain · next: Week 2'), findsOneWidget);
-    expect(find.text('Chain · next: Week 3'), findsOneWidget);
+    expect(find.text('Chain · First, week 1'), findsOneWidget);
+    expect(find.text('Chain · First, week 2'), findsOneWidget);
+    expect(find.text('Chain · Second, week 1'), findsOneWidget);
+    expect(find.text('Chain · next: Week 5'), findsOneWidget);
     expect(find.text('Chain'), findsNWidgets(2));
+  });
+
+  testWidgets('a course picked on Courses leaves this week and its sticker as '
+      'they are, starts next week, and parent today then says so once', (
+    tester,
+  ) async {
+    _phone(tester);
+    var now = DateTime.now();
+    await tester.pumpWidget(
+      await _app(tester, _Player(), morePacks: [_chainPack], now: () => now),
+    );
+    await _settle(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(StarbookApp)),
+    );
+    final progress = container.read(progressRepositoryProvider);
+    final week = (await tester.runAsync(
+      () async => (await progress.currentWeek()).getOrElse((_) => null)!,
+    ))!;
+    await tester.runAsync(
+      () => progress.give(
+        weekId: week.id,
+        weekday: _today,
+        taskId: 't1',
+        awardRef: 'home/star',
+      ),
+    );
+    final router = container.read(routerProvider);
+    router.go('/parent');
+    await _settle(tester);
+    expect(find.textContaining('New this week'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Courses'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    router.go('/parent/courses');
+    await _settle(tester);
+    expect(
+      tester.getTopLeft(find.text('First')).dy,
+      lessThan(tester.getTopLeft(find.text('Second')).dy),
+    );
+    expect(find.text('Start next week'), findsNWidgets(2));
+    await tester.tap(find.text('Start next week').last);
+    await _settle(tester);
+    expect(find.text('Starts next week'), findsOneWidget);
+    expect(find.text('Start next week'), findsOneWidget);
+
+    final (active, kept, awards) = (await tester.runAsync(() async {
+      final kept = (await progress.currentWeek()).getOrElse((_) => null)!;
+      return (
+        (await progress.activeSheet()).getOrElse((_) => null),
+        kept,
+        (await progress.awardsFor(kept.id)).getOrElse((_) => const []),
+      );
+    }))!;
+    expect(active, 'chain/three');
+    expect(kept.id, week.id);
+    expect(kept.sheetRef, 'home/week');
+    expect([for (final a in awards) a.taskId], ['t1']);
+
+    now = now.add(const Duration(days: 7));
+    router.go('/');
+    await _settle(tester);
+    router.go('/parent');
+    await _settle(tester);
+    expect(
+      find.text('New this week: Second. Change it on Courses.'),
+      findsOneWidget,
+    );
+    router.go('/parent/courses');
+    await _settle(tester);
+    expect(find.text('Week 1 of 1 now'), findsOneWidget);
+    expect(find.text('Start again next week'), findsOneWidget);
+
+    now = now.add(const Duration(days: 7));
+    router.go('/');
+    await _settle(tester);
+    router.go('/parent');
+    await _settle(tester);
+    expect(find.textContaining('New this week'), findsNothing);
   });
 
   testWidgets('a count card with 10 pictures fits a 360 x 640 phone at the '

@@ -332,6 +332,10 @@ class _PacksScreenState extends ConsumerState<PacksScreen> {
   }
 
   String _sheetBelow(List<Pack> installed, Pack pack, Sheet sheet) {
+    final at = courseAt(courseOrder(installed), '${pack.id}/${sheet.id}');
+    if (at != null) {
+      return '${pack.title} · ${at.course.title}, week ${at.week}';
+    }
     final next = sheetAfter(installed, pack, sheet)?.$2;
     return next == null ? pack.title : '${pack.title} · next: ${next.title}';
   }

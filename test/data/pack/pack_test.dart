@@ -358,6 +358,27 @@ void main() {
     });
   });
 
+  test('courses are ordered along then chains from a course nothing points '
+      'to, across packs, then the rest in pack order, each once', () {
+    Course c(String id, [String? then]) =>
+        Course(id: id, title: id, sheets: ['s'], then: then);
+    Pack p(String id, List<Course> courses) => Pack(
+      id: id,
+      revision: 1,
+      title: id,
+      language: 'en-IN',
+      courses: courses,
+    );
+    final order = courseOrder([
+      p('a', [c('two', 'b/three'), c('one', 'two'), c('loop', 'loop')]),
+      p('b', [c('three'), c('lone')]),
+    ]);
+    expect(
+      [for (final (pack, c) in order) '${pack.id}/${c.id}'],
+      ['a/one', 'a/two', 'b/three', 'b/lone', 'a/loop'],
+    );
+  });
+
   test(
     'parsePack gives a failure, never throws, for text that is not a pack',
     () {

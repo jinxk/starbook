@@ -79,6 +79,49 @@ class Course {
   final String? then;
 }
 
+/// The installed courses in order: each `then` chain from a course no other
+/// course points to, then any course left, in pack order.
+List<(Pack, Course)> courseOrder(List<Pack> installed) {
+  final all = [
+    for (final p in installed)
+      for (final c in p.courses) (p, c),
+  ];
+  (Pack, Course)? then((Pack, Course) e) {
+    final ref = e.$2.then;
+    if (ref == null) return null;
+    final slash = ref.indexOf('/');
+    final packId = slash < 0 ? e.$1.id : ref.substring(0, slash);
+    final id = slash < 0 ? ref : ref.substring(slash + 1);
+    return all.where((o) => o.$1.id == packId && o.$2.id == id).firstOrNull;
+  }
+
+  final pointedTo = {for (final e in all) ?then(e)};
+  final order = <(Pack, Course)>[];
+  for (final start in [...all.where((e) => !pointedTo.contains(e)), ...all]) {
+    for (
+      (Pack, Course)? e = start;
+      e != null && !order.contains(e);
+      e = then(e)
+    ) {
+      order.add(e);
+    }
+  }
+  return order;
+}
+
+/// The course of [courses] that holds the sheet [sheetRef] (pack-id/sheet-id),
+/// with the sheet's week number from 1.
+({Pack pack, Course course, int week})? courseAt(
+  List<(Pack, Course)> courses,
+  String sheetRef,
+) {
+  for (final (pack, course) in courses) {
+    final i = course.sheets.indexWhere((s) => '${pack.id}/$s' == sheetRef);
+    if (i >= 0) return (pack: pack, course: course, week: i + 1);
+  }
+  return null;
+}
+
 /// The sheet that starts the week after a week of [sheet], or null when the
 /// sheet repeats. At the end of a course whose `then` course is in
 /// [installed], that course's first sheet; otherwise the sheet's `next`.
