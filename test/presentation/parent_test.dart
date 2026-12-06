@@ -1805,7 +1805,7 @@ void main() {
     router.go('/parent/courses');
     await _settle(tester);
     expect(find.text('Week 1 of 1 now'), findsOneWidget);
-    // M1340: no restart in a course's week 1, where it would do nothing.
+    // No restart in a course's week 1: it would lead on to week 2.
     expect(find.text('Start again next week'), findsNothing);
     expect(find.text('Start next week'), findsOneWidget);
 

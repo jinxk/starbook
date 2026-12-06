@@ -97,8 +97,8 @@ class CoursesScreen extends ConsumerWidget {
                                   ).copyWith(height: 1.4),
                                 ),
                               ]
-                              // In its week 1 the course has just started, and
-                              // a pick of its first sheet would change nothing.
+                              // In its week 1 a pick of its first sheet would
+                              // lead on to week 2, not start it again.
                               else if (now?.course != course ||
                                   now!.week > 1) ...[
                                 const SizedBox(height: 8),
