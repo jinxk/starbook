@@ -567,6 +567,59 @@ void main() {
     }
   });
 
+  test('each Sound it out card shows its letters apart, has no picture, says '
+      'each sound then the word using only the sounds ruled in u78, and every '
+      'card and title has a Heart clip', () {
+    final json =
+        jsonDecode(File('packs/vowels.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final books = (json['wordbooks'] as List)
+        .cast<Map<String, dynamic>>()
+        .where((b) => (b['id'] as String).startsWith('sound-it-out-'))
+        .toList();
+    expect(books.length, 3);
+    final voice =
+        jsonDecode(
+              utf8.decode(
+                ZipDecoder()
+                        .decodeBytes(
+                          File(
+                            'assets/voices/heart.starbook-voice',
+                          ).readAsBytesSync(),
+                        )
+                        .find('voice.json')!
+                        .content
+                    as List<int>,
+              ),
+            )
+            as Map<String, dynamic>;
+    final clips = {
+      for (final c in (voice['clips'] as List).cast<Map<String, dynamic>>())
+        c['text'] as String,
+    };
+    // Held sounds are held; stops are said once. Each has a phoneme hint in
+    // tool/voice/render.py.
+    const sounds = {
+      'm': 'mmm', 's': 'sss', 'n': 'nnn', //
+      'a': 'aaa', 'i': 'iii', 'o': 'ooo', 'u': 'uuu', 'e': 'eee',
+      't': 't', 'p': 'p', 'd': 'd', 'g': 'g', 'h': 'h', 'b': 'b', 'c': 'c',
+    };
+    for (final book in books) {
+      expect(clips, contains(book['title']));
+      for (final card in (book['cards'] as List).cast<Map<String, dynamic>>()) {
+        final word = card['word'] as String;
+        expect(card['picture'], isNull, reason: word);
+        expect(card['big'], word.split('').join(' '));
+        expect(word.split('').every(sounds.containsKey), isTrue, reason: word);
+        expect(
+          card['say'],
+          '${word.split('').map((l) => sounds[l]).join('... ')}. $word.',
+        );
+        expect(clips, contains(card['say']));
+      }
+    }
+  });
+
   test('every card in the fruits, vegetables, animals and helpers books says '
       'its word, then one meaning sentence under 8 words', () {
     final json =
