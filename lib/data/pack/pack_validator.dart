@@ -292,7 +292,9 @@ class _Validator {
       if (v is! List) return;
       for (final (i, item) in v.indexed) {
         final then = item is Map ? item['then'] : null;
-        if (then is String && !then.contains('/') && !ids.contains(then)) {
+        if (then is String &&
+            _idPattern.hasMatch(then) &&
+            !ids.contains(then)) {
           _err('$p[$i].then', '"$then" is not a course in this pack');
         }
       }

@@ -1662,9 +1662,8 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('Packs names the next sheet of a sheet that has one', (
-    tester,
-  ) async {
+  testWidgets('Packs names the next sheet of a sheet that has one, and at a '
+      "course's end the first sheet of its then course", (tester) async {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -1697,6 +1696,24 @@ void main() {
                 'title': 'Week 2',
                 'days': [day],
               },
+              {
+                'id': 'three',
+                'title': 'Week 3',
+                'days': [day],
+              },
+            ],
+            'courses': [
+              {
+                'id': 'first',
+                'title': 'First',
+                'sheets': ['one', 'two'],
+                'then': 'second',
+              },
+              {
+                'id': 'second',
+                'title': 'Second',
+                'sheets': ['three'],
+              },
             ],
           }),
         ],
@@ -1708,6 +1725,7 @@ void main() {
     ).read(routerProvider).go('/parent/packs');
     await _settle(tester);
     expect(find.text('Chain · next: Week 2'), findsOneWidget);
+    expect(find.text('Chain · next: Week 3'), findsOneWidget);
     expect(find.text('Chain'), findsNWidgets(2));
   });
 

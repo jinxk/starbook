@@ -339,6 +339,12 @@ void main() {
         ]),
         ['courses[0].then: "two" is not a course in this pack'],
       );
+      expect(
+        check([
+          course(['a', 'b', 'c'], 'Two'),
+        ]),
+        ['courses[0].then: "Two" is not a valid reference'],
+      );
       expect(check([course([])]), ['courses[0].sheets: must not be empty']);
       expect(
         check([
