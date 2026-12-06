@@ -88,6 +88,10 @@ SPOKEN = {
     "Write your name, then a, e and i": "Write your name, then [a](/ˈA/), e and i",
     "Write your name, then a, s and t": "Write your name, then [a](/ˈA/), s and t",
     "Open 'Letter sounds'. Say a, e and i.": "Open 'Letter sounds'. Say [a](/ˈA/), e and i.",
+    "Write your name, then s and a": "Write your name, then s and [a](/ˈA/)",
+    "Write your name, then m, s and a": "Write your name, then m, s and [a](/ˈA/)",
+    "Write your name, then s, a and t": "Write your name, then s, [a](/ˈA/) and t",
+    "Write a and t, then read 'at' together": "Write [a](/ˈA/) and t, then read 'at' together",
     "Sound it out: a": "Sound it out: [a](/ˈA/)",
     # Sound it out cards: each sound, then the word.
     "aaa... t. at.": "[aaa](/æːː/)... [t](/t/). at.",
