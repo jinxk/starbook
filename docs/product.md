@@ -14,7 +14,7 @@ It is built for children aged 3 to 6 and the adults around them. Nothing in it i
 
 ## The week
 
-A sheet is a weekly plan: some school days, each with a short list of tasks and a title ("Alphabet Adventure"), optional every-day items (story time), and rest days. When a new week starts the app opens a fresh page from the active sheet, or from the next sheet if the sheet names one. Last week's page is kept on the phone and in the backup as it was, empty slots and all.
+A sheet is a weekly plan: some school days, each with a short list of tasks and a title ("Alphabet Adventure"), optional every-day items (story time), and rest days. When a new week starts the app opens a fresh page from the active sheet, or from the next sheet if the sheet names one. The sample pack runs Little learner weeks 1 to 9 (two or three letters a week, a to z), then Sound it out weeks 1 to 8 (joining sounds by ear, then reading three-letter words, then the repeated words of a story), which start again at its week 1. Last week's page is kept on the phone and in the backup as it was, empty slots and all.
 
 The child's home screen is this week's page. Each school day is a big slot. Tasks inside a day show as small pictures with their text read aloud on tap. When the parent marks a task done, a sticker lands in that day. When every task in a day is done, the day gets its big star. When every school day is done, the week earns the reward the parent typed in, for example "Park with Papa on Sunday". With no reward typed, home shows none.
 
