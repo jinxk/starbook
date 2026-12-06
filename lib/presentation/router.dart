@@ -13,6 +13,7 @@ import 'child/trophy_room_screen.dart';
 import 'child/word_books_screen.dart';
 import 'parent/backup_screen.dart';
 import 'parent/child_screen.dart';
+import 'parent/courses_screen.dart';
 import 'parent/credits_screen.dart';
 import 'parent/family_screen.dart';
 import 'parent/gate_screen.dart';
@@ -121,6 +122,11 @@ GoRouter router(Ref ref) => GoRouter(
               path: 'packs',
               pageBuilder: (context, state) =>
                   _fade(context, state, const PacksScreen()),
+            ),
+            GoRoute(
+              path: 'courses',
+              pageBuilder: (context, state) =>
+                  _fade(context, state, const CoursesScreen()),
             ),
             GoRoute(
               path: 'week',

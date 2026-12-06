@@ -660,4 +660,5 @@ void main() {
   _shoot('parent-today', '/parent', toEnd: true);
   _shoot('past-weeks', '/parent/past', lastWeek: true);
   _shoot('family', '/parent/family', paired: true);
+  _shoot('courses', '/parent/courses');
 }

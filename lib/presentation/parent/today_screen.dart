@@ -257,6 +257,18 @@ class _ParentTodayScreenState extends ConsumerState<ParentTodayScreen> {
         if (h.days.contains(weekday)) h,
     ];
     final name = data?.child?.name?.trim() ?? '';
+    final courses = courseOrder(installed);
+    final nowCourse = week == null ? null : courseAt(courses, week.sheetRef);
+    final before = data?.sheetBefore == null
+        ? null
+        : courseAt(courses, data!.sheetBefore!);
+    final newCourse =
+        nowCourse != null &&
+            nowCourse.week == 1 &&
+            data?.sheetBefore != null &&
+            before?.course != nowCourse.course
+        ? nowCourse.course
+        : null;
     final told = {
       for (final job in data?.bothGiven ?? const <BothGiven>{})
         if (job.day == picked) job,
@@ -353,6 +365,24 @@ class _ParentTodayScreenState extends ConsumerState<ParentTodayScreen> {
                         : Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              if (inThisWeek && newCourse != null)
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    4,
+                                    14,
+                                    4,
+                                    0,
+                                  ),
+                                  child: Text(
+                                    'New this week: ${newCourse.title}. '
+                                    'Change it on Courses.',
+                                    style: _hind(
+                                      14,
+                                      FontWeight.w500,
+                                      Colours.leaf,
+                                    ).copyWith(height: 1.4),
+                                  ),
+                                ),
                               if (pickedWeek != null && day != null) ...[
                                 _heading(day.title),
                                 for (final t in [
@@ -452,6 +482,14 @@ class _ParentTodayScreenState extends ConsumerState<ParentTodayScreen> {
                                 longLabel: true,
                                 onTap: () => context.push('/parent/tips'),
                               ),
+                              if (courses.isNotEmpty)
+                                _more(
+                                  'Courses',
+                                  nowCourse == null
+                                      ? '›'
+                                      : '${nowCourse.course.title} ›',
+                                  onTap: () => context.push('/parent/courses'),
+                                ),
                               _more(
                                 'Packs',
                                 '${installed.length} installed ›',
