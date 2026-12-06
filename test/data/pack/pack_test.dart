@@ -359,95 +359,103 @@ void main() {
     }
   });
 
-  test(
-    'the Little learner weeks run 1 to 9 and back to 1, a to z, each with its '
-    'letters in its writing tasks, 4 tasks a day with tips, week 1 habit ids, '
-    'books that open and a Heart clip for every line',
-    () async {
-      TestWidgetsFlutterBinding.ensureInitialized();
-      final packs = [
-        for (final text in (await loadDefaultPacks() as Right).value as List)
-          (parsePack(text as String) as Right).value as Pack,
-      ];
-      final sheets = {
-        for (final s
-            in packs.firstWhere((p) => p.id == 'starbook.sample-week').sheets)
-          s.id: s,
-      };
-      final clips = {
-        for (final c
-            in ((jsonDecode(
-                          utf8.decode(
-                            ZipDecoder()
-                                    .decodeBytes(
-                                      File(
-                                        'assets/voices/heart.starbook-voice',
-                                      ).readAsBytesSync(),
-                                    )
-                                    .find('voice.json')!
-                                    .content
-                                as List<int>,
-                          ),
-                        )
-                        as Map<String, dynamic>)['clips']
-                    as List)
-                .cast<Map<String, dynamic>>())
-          c['text'] as String,
-      };
-      const weeks = {
-        'little-learner': ['m', 's', 't'],
-        'little-learner-2': ['b', 'k', 'f'],
-        'little-learner-3': ['d', 'j', 'n'],
-        'little-learner-4': ['p', 'v', 'l'],
-        'little-learner-5': ['z', 'r', 'x'],
-        'little-learner-6': ['a', 'e', 'i'],
-        'little-learner-7': ['o', 'u', 'g'],
-        'little-learner-8': ['h', 'y', 'q'],
-        'little-learner-9': ['c', 'w'],
-      };
-      expect(weeks.values.expand((l) => l).toSet().length, 26);
-      final habits = [for (final h in sheets['little-learner']!.habits) h.id];
-      final ids = weeks.keys.toList();
-      for (final (i, id) in ids.indexed) {
-        final sheet = sheets[id]!;
-        expect(sheet.next, ids[(i + 1) % ids.length]);
-        expect(sheet.letters, weeks[id]);
-        expect([for (final h in sheet.habits) h.id], habits);
-        final writing = [
-          for (final d in sheet.days)
-            for (final t in d.tasks)
-              if (t.icon == 'pencil') t.text,
-        ].join(' ');
-        for (final l in sheet.letters) {
-          expect(writing, matches(RegExp('\\b$l\\b')), reason: '$id $l');
-        }
-        expect(sheet.days.length, 5, reason: id);
-        for (final day in sheet.days) {
-          expect(clips, contains(day.title));
-          expect(day.tasks.length, 4, reason: '$id ${day.title}');
-          expect(day.tasks.where((t) => t.bonus).length, 1);
-          for (final t in day.tasks) {
-            expect(t.tip, isNotNull, reason: t.text);
+  test('the Little learner weeks run 1 to 9, a to z, then Sound it out weeks 1 '
+      'to 8 and back to its week 1, each with its letters in its writing tasks, '
+      '4 tasks a day with tips, week 1 habit ids, books that open and a Heart '
+      'clip for every line', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final packs = [
+      for (final text in (await loadDefaultPacks() as Right).value as List)
+        (parsePack(text as String) as Right).value as Pack,
+    ];
+    final sheets = {
+      for (final s
+          in packs.firstWhere((p) => p.id == 'starbook.sample-week').sheets)
+        s.id: s,
+    };
+    final clips = {
+      for (final c
+          in ((jsonDecode(
+                        utf8.decode(
+                          ZipDecoder()
+                                  .decodeBytes(
+                                    File(
+                                      'assets/voices/heart.starbook-voice',
+                                    ).readAsBytesSync(),
+                                  )
+                                  .find('voice.json')!
+                                  .content
+                              as List<int>,
+                        ),
+                      )
+                      as Map<String, dynamic>)['clips']
+                  as List)
+              .cast<Map<String, dynamic>>())
+        c['text'] as String,
+    };
+    const weeks = {
+      'little-learner': ['m', 's', 't'],
+      'little-learner-2': ['b', 'k', 'f'],
+      'little-learner-3': ['d', 'j', 'n'],
+      'little-learner-4': ['p', 'v', 'l'],
+      'little-learner-5': ['z', 'r', 'x'],
+      'little-learner-6': ['a', 'e', 'i'],
+      'little-learner-7': ['o', 'u', 'g'],
+      'little-learner-8': ['h', 'y', 'q'],
+      'little-learner-9': ['c', 'w'],
+    };
+    expect(weeks.values.expand((l) => l).toSet().length, 26);
+    const soundItOut = {
+      'sound-it-out-1': ['m', 'a'],
+      'sound-it-out-2': ['s', 'a'],
+      'sound-it-out-3': ['m', 's', 'a'],
+      'sound-it-out-4': ['s', 'a', 't'],
+      'sound-it-out-5': ['i', 'p', 'n'],
+      'sound-it-out-6': ['o', 'd', 'g'],
+      'sound-it-out-7': ['u', 'e'],
+      'sound-it-out-8': <String>[],
+    };
+    final habits = [for (final h in sheets['little-learner']!.habits) h.id];
+    final ids = [...weeks.keys, ...soundItOut.keys];
+    for (final (i, id) in ids.indexed) {
+      final sheet = sheets[id]!;
+      expect(
+        sheet.next,
+        id == 'sound-it-out-8' ? 'sound-it-out-1' : ids[i + 1],
+        reason: id,
+      );
+      expect(sheet.letters, weeks[id] ?? soundItOut[id]);
+      expect([for (final h in sheet.habits) h.id], habits);
+      final writing = [
+        for (final d in sheet.days)
+          for (final t in d.tasks)
+            if (t.icon == 'pencil') t.text,
+      ].join(' ');
+      for (final l in sheet.letters) {
+        expect(writing, matches(RegExp('\\b$l\\b')), reason: '$id $l');
+      }
+      expect(sheet.days.length, 5, reason: id);
+      for (final day in sheet.days) {
+        expect(clips, contains(day.title));
+        expect(day.tasks.length, 4, reason: '$id ${day.title}');
+        expect(day.tasks.where((t) => t.bonus).length, 1);
+        for (final t in day.tasks) {
+          expect(t.tip, isNotNull, reason: t.text);
+          expect(t.tip, isNot(matches(RegExp(r'\b[a-z]uh\b'))), reason: t.text);
+          expect(clips, contains(t.text));
+          if (t.cheer != null) expect(clips, contains(t.cheer));
+          if (t.opens != null) {
             expect(
-              t.tip,
-              isNot(matches(RegExp(r'\b[a-z]uh\b'))),
-              reason: t.text,
+              bookKindOf(packs, 'starbook.sample-week/$id', t.opens!),
+              isNotNull,
+              reason: t.opens,
             );
-            expect(clips, contains(t.text));
-            if (t.cheer != null) expect(clips, contains(t.cheer));
-            if (t.opens != null) {
-              expect(
-                bookKindOf(packs, 'starbook.sample-week/$id', t.opens!),
-                isNotNull,
-                reason: t.opens,
-              );
-            }
           }
         }
       }
-      expect(sheets['superstar-week']!.next, isNull);
-    },
-  );
+    }
+    expect(sheets['superstar-week']!.next, isNull);
+  });
 
   test('the Little learner week has the four cue habits in day order, and the '
       'school sheet keeps its six habit ids', () {

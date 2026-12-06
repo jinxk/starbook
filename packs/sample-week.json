@@ -1,7 +1,7 @@
 {
   "starbook": 1,
   "id": "starbook.sample-week",
-  "revision": 15,
+  "revision": 16,
   "title": "Sample weeks",
   "author": "Starbook",
   "license": "CC0-1.0",
@@ -1827,7 +1827,7 @@
       "title": "Little learner week 9",
       "intro": "Three little jobs each day, and a story together.",
       "letters": ["c", "w"],
-      "next": "little-learner",
+      "next": "sound-it-out-1",
       "days": [
         {
           "weekday": "monday",
@@ -2045,6 +2045,1791 @@
           "text": "I brushed my teeth before bed",
           "picture": "moon",
           "sticker": "moon"
+        }
+      ]
+    },
+    {
+      "id": "sound-it-out-1",
+      "title": "Sound it out week 1",
+      "intro": "Three little jobs each day, and a story together.",
+      "letters": ["m", "a"],
+      "next": "sound-it-out-2",
+      "everyDay": [
+        {
+          "id": "favourite-part",
+          "text": "Tell Mumma or Papa your favourite part",
+          "tip": "Ask: what was your favourite part? Wait, then ask: why did you like it?",
+          "icon": "talk",
+          "bonus": true
+        }
+      ],
+      "restDays": [
+        "saturday",
+        "sunday"
+      ],
+      "restMessage": "No homework today! Play, draw, dance!",
+      "weekGoal": "Our week together",
+      "habits": [
+        {
+          "id": "teeth-morning",
+          "text": "I brushed my teeth after breakfast",
+          "picture": "toothbrush",
+          "sticker": "sunrise"
+        },
+        {
+          "id": "own-hands",
+          "text": "I ate with my own hands",
+          "picture": "hands"
+        },
+        {
+          "id": "toys",
+          "text": "I put my toys away",
+          "picture": "tidy-up"
+        },
+        {
+          "id": "teeth-night",
+          "text": "I brushed my teeth before bed",
+          "picture": "moon",
+          "sticker": "moon"
+        }
+      ],
+      "days": [
+        {
+          "weekday": "monday",
+          "title": "Clap your name",
+          "colour": "sky",
+          "tasks": [
+            {
+              "id": "mon-sound",
+              "text": "Clap your name, one clap for each part",
+              "tip": "Say their name slowly and clap each part. Ask: how many claps? Then do yours.",
+              "icon": "music"
+            },
+            {
+              "id": "mon-write",
+              "text": "Write your name, then a and m",
+              "tip": "Write their name big for them to trace. Say each letter as they write it.",
+              "icon": "pencil"
+            },
+            {
+              "id": "mon-count",
+              "text": "Count 6 cups with Mumma",
+              "tip": "Point to each cup as you count. Then ask: how many? Say: six cups!",
+              "icon": "numbers",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "mon-story",
+              "text": "Read 'The red hen'. Find the dog.",
+              "tip": "Point to each word as you read. When the dog comes, ask: where is the dog?",
+              "icon": "story",
+              "opens": "starbook.first-stories/the-red-hen",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "tuesday",
+          "title": "Clap the fruits",
+          "colour": "leaf",
+          "tasks": [
+            {
+              "id": "tue-sound",
+              "text": "Open 'Sound games'. Clap each word.",
+              "tip": "Say each word slowly and clap each part: ba, na, na. Count the claps together.",
+              "icon": "letters",
+              "opens": "starbook.vowels/sound-games"
+            },
+            {
+              "id": "tue-draw",
+              "text": "Draw a mango and clap its name",
+              "tip": "Say: man, go. Clap once for each part. Ask: how many claps?",
+              "icon": "draw"
+            },
+            {
+              "id": "tue-count",
+              "text": "Show 5 fingers, now 6",
+              "tip": "Hold up 5 fingers, then 1 from the other hand. Ask: how many now? Six!",
+              "icon": "numbers",
+              "opens": "number-board",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "tue-story",
+              "text": "Read 'Snack time'. Count the food!",
+              "tip": "Count on your fingers as you read. Ask: how many imli? Say: three imli!",
+              "icon": "story",
+              "opens": "starbook.first-stories/snack-time",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "wednesday",
+          "title": "Robot talk",
+          "colour": "plum",
+          "tasks": [
+            {
+              "id": "wed-sound",
+              "text": "Robot talk: I say the parts, you say the word",
+              "tip": "Say like a robot: sun... flower. Ask: what is the word? Then: but... ter... fly.",
+              "icon": "talk"
+            },
+            {
+              "id": "wed-write",
+              "text": "Write your name, then a",
+              "tip": "Write a big for them to trace. Say the sound as they write: a, a, apple.",
+              "icon": "pencil"
+            },
+            {
+              "id": "wed-count",
+              "text": "Which pile has more books?",
+              "tip": "Make a pile of 4 books and a pile of 6. Ask: which has more?",
+              "icon": "numbers",
+              "opens": "number-board",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "wed-story",
+              "text": "Read 'Good morning'. Do each one too!",
+              "tip": "Read a page, then act it out together: brush, drink, put on your shoes.",
+              "icon": "story",
+              "opens": "starbook.first-stories/good-morning",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "thursday",
+          "title": "Clap the toys",
+          "colour": "sunflower",
+          "tasks": [
+            {
+              "id": "thu-sound",
+              "text": "Clap the names of 3 toys",
+              "tip": "Pick a toy and say its name slowly: ted, dy. Clap each part together.",
+              "icon": "music"
+            },
+            {
+              "id": "thu-draw",
+              "text": "Draw your family and clap each name",
+              "tip": "Point to each person and clap their name: Ma, ma. Ask: who has the most claps?",
+              "icon": "draw"
+            },
+            {
+              "id": "thu-count",
+              "text": "Put 5 spoons in a cup, then 1 more",
+              "tip": "Count 5 together. Add 1 more and count again. Say: six spoons!",
+              "icon": "numbers",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "thu-story",
+              "text": "Read 'One, two, three'. You say the number!",
+              "tip": "Stop before each number word. Wait for them to say it, then count together.",
+              "icon": "story",
+              "opens": "starbook.first-stories/one-two-three",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "friday",
+          "title": "Robot words",
+          "colour": "tomato",
+          "tasks": [
+            {
+              "id": "fri-sound",
+              "text": "Robot talk with Papa: say the word!",
+              "tip": "Say like a robot: ba... na... na. Ask: what is the word? Then let them try one.",
+              "icon": "talk"
+            },
+            {
+              "id": "fri-write",
+              "text": "Write your name, then m",
+              "tip": "Say the sound as they write: mmm. Praise the try, not the neatness.",
+              "icon": "pencil"
+            },
+            {
+              "id": "fri-count",
+              "text": "Open 'Count with me 1 to 10'. Count the balloons.",
+              "tip": "Touch each balloon as you count. Say the last number loud: six balloons!",
+              "icon": "numbers",
+              "opens": "starbook.topics/count-1-10",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "fri-story",
+              "text": "Read 'The pond'. Who can hop?",
+              "tip": "Read a page, then ask: what can the duck do? Then ask who can hop.",
+              "icon": "story",
+              "opens": "starbook.first-stories/the-pond",
+              "bonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sound-it-out-2",
+      "title": "Sound it out week 2",
+      "intro": "Three little jobs each day, and a story together.",
+      "letters": ["s", "a"],
+      "next": "sound-it-out-3",
+      "everyDay": [
+        {
+          "id": "favourite-part",
+          "text": "Tell Mumma or Papa your favourite part",
+          "tip": "Ask: what was your favourite part? Wait, then ask: why did you like it?",
+          "icon": "talk",
+          "bonus": true
+        }
+      ],
+      "restDays": [
+        "saturday",
+        "sunday"
+      ],
+      "restMessage": "No homework today! Play, draw, dance!",
+      "weekGoal": "Our week together",
+      "habits": [
+        {
+          "id": "teeth-morning",
+          "text": "I brushed my teeth after breakfast",
+          "picture": "toothbrush",
+          "sticker": "sunrise"
+        },
+        {
+          "id": "own-hands",
+          "text": "I ate with my own hands",
+          "picture": "hands"
+        },
+        {
+          "id": "toys",
+          "text": "I put my toys away",
+          "picture": "tidy-up"
+        },
+        {
+          "id": "teeth-night",
+          "text": "I brushed my teeth before bed",
+          "picture": "moon",
+          "sticker": "moon"
+        }
+      ],
+      "days": [
+        {
+          "weekday": "monday",
+          "title": "Cat, hat, mat",
+          "colour": "sky",
+          "tasks": [
+            {
+              "id": "mon-sound",
+              "text": "Open 'a as in cat'. Say each word slowly.",
+              "tip": "Say the first sound, stop, then the rest: c... at. Ask: what is the word? Cat!",
+              "icon": "letters",
+              "opens": "starbook.vowels/short-a"
+            },
+            {
+              "id": "mon-write",
+              "text": "Write your name, then s",
+              "tip": "Say the sound as they write: sss. Praise the try, not the neatness.",
+              "icon": "pencil"
+            },
+            {
+              "id": "mon-count",
+              "text": "Count 7 pots and pans with Papa",
+              "tip": "Point to each pot as you count. Then ask: how many? Say: seven!",
+              "icon": "numbers",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "mon-story",
+              "text": "Read 'The mango tree'. Find the bug.",
+              "tip": "Point to each word as you read. When the bug comes, ask: where is the bug?",
+              "icon": "story",
+              "opens": "starbook.first-stories/the-mango-tree",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "tuesday",
+          "title": "Ends like cat",
+          "colour": "leaf",
+          "tasks": [
+            {
+              "id": "tue-sound",
+              "text": "Find things that end like cat",
+              "tip": "Say: cat, hat, mat. They end the same. Ask: what else ends like cat? A bat?",
+              "icon": "talk"
+            },
+            {
+              "id": "tue-draw",
+              "text": "Draw a hat and a cat",
+              "tip": "Say: hat, cat. Ask: do they end the same? Then draw a mat too.",
+              "icon": "draw"
+            },
+            {
+              "id": "tue-count",
+              "text": "Show 6 fingers, now 7",
+              "tip": "Hold up 6 fingers. Ask: can you show 1 more? Count them: seven!",
+              "icon": "numbers",
+              "opens": "number-board",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "tue-story",
+              "text": "Read 'Snack time' again. Who has two?",
+              "tip": "Ask: who has two? Hold up 2 fingers and count them: one, two!",
+              "icon": "story",
+              "opens": "starbook.first-stories/snack-time",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "wednesday",
+          "title": "Join the start",
+          "colour": "plum",
+          "tasks": [
+            {
+              "id": "wed-sound",
+              "text": "Robot talk: I say the start, you say the word",
+              "tip": "Say: s... un. Wait. Ask: what is the word? Sun! Then try m... at and h... at.",
+              "icon": "talk"
+            },
+            {
+              "id": "wed-write",
+              "text": "Write your name, then s and a",
+              "tip": "Say the sound as they write: sss, aaa. Praise the try, not the neatness.",
+              "icon": "pencil"
+            },
+            {
+              "id": "wed-count",
+              "text": "Which line has more cups?",
+              "tip": "Put 5 cups in one line and 7 in the other. Ask: which has more?",
+              "icon": "numbers",
+              "opens": "number-board",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "wed-story",
+              "text": "Read 'My birthday'. Find the red hat.",
+              "tip": "Point to each word as you read. Ask: where is the red hat?",
+              "icon": "story",
+              "opens": "starbook.first-stories/my-birthday",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "thursday",
+          "title": "New start, same end",
+          "colour": "sunflower",
+          "tasks": [
+            {
+              "id": "thu-sound",
+              "text": "Change the start: cat, hat, mat, sat",
+              "tip": "Say cat. Change the first sound: h... at, hat. Let them make the next one.",
+              "icon": "letters"
+            },
+            {
+              "id": "thu-draw",
+              "text": "Draw the sun and a snake",
+              "tip": "Say: sss, sun. sss, snake. Ask: do they start the same?",
+              "icon": "draw"
+            },
+            {
+              "id": "thu-count",
+              "text": "Put 6 toys in a line, then 1 more",
+              "tip": "Count 6 together. Add 1 more and count again. Say: seven toys!",
+              "icon": "numbers",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "thu-story",
+              "text": "Read 'Four, five, six'. Find five fingers!",
+              "tip": "On the hand page, count each finger. Then count on their own hand.",
+              "icon": "story",
+              "opens": "starbook.first-stories/four-five-six",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "friday",
+          "title": "Which one ends like cat?",
+          "colour": "tomato",
+          "tasks": [
+            {
+              "id": "fri-sound",
+              "text": "Which word ends like cat: hat or sun?",
+              "tip": "Say them slowly: h... at, s... un. Ask: which one ends like cat?",
+              "icon": "letters"
+            },
+            {
+              "id": "fri-write",
+              "text": "Write your name, then a, s and t",
+              "tip": "Ask them to read their name back to you. Say: you wrote your name!",
+              "icon": "pencil"
+            },
+            {
+              "id": "fri-count",
+              "text": "Open 'Count with me 1 to 10'. Count the flowers.",
+              "tip": "Touch each flower as you count. Say the last number loud: seven flowers!",
+              "icon": "numbers",
+              "opens": "starbook.topics/count-1-10",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "fri-story",
+              "text": "Read 'Good night'. Find the moon.",
+              "tip": "Read a page, then ask: where is the moon? Ask: what do you do at night?",
+              "icon": "story",
+              "opens": "starbook.first-stories/good-night",
+              "bonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sound-it-out-3",
+      "title": "Sound it out week 3",
+      "intro": "Three little jobs each day, and a story together.",
+      "letters": ["m", "s", "a"],
+      "next": "sound-it-out-4",
+      "everyDay": [
+        {
+          "id": "favourite-part",
+          "text": "Tell Mumma or Papa your favourite part",
+          "tip": "Ask: what was your favourite part? Wait, then ask: why did you like it?",
+          "icon": "talk",
+          "bonus": true
+        }
+      ],
+      "restDays": [
+        "saturday",
+        "sunday"
+      ],
+      "restMessage": "No homework today! Play, draw, dance!",
+      "weekGoal": "Our week together",
+      "habits": [
+        {
+          "id": "teeth-morning",
+          "text": "I brushed my teeth after breakfast",
+          "picture": "toothbrush",
+          "sticker": "sunrise"
+        },
+        {
+          "id": "own-hands",
+          "text": "I ate with my own hands",
+          "picture": "hands"
+        },
+        {
+          "id": "toys",
+          "text": "I put my toys away",
+          "picture": "tidy-up"
+        },
+        {
+          "id": "teeth-night",
+          "text": "I brushed my teeth before bed",
+          "picture": "moon",
+          "sticker": "moon"
+        }
+      ],
+      "days": [
+        {
+          "weekday": "monday",
+          "title": "Am and Sam",
+          "colour": "sky",
+          "tasks": [
+            {
+              "id": "mon-sound",
+              "text": "Robot talk: join the sounds into a word",
+              "tip": "Say slowly: aaa... mmm. Ask: what is the word? Am! Then: sss... aaa... mmm, Sam.",
+              "icon": "talk"
+            },
+            {
+              "id": "mon-write",
+              "text": "Write your name, then m, s and a",
+              "tip": "Say the sound as they write: mmm, sss, aaa. Praise the try, not the neatness.",
+              "icon": "pencil"
+            },
+            {
+              "id": "mon-count",
+              "text": "Count 8 books with Mumma",
+              "tip": "Point to each book as you count. Then ask: how many? Say: eight books!",
+              "icon": "numbers",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "mon-story",
+              "text": "Read 'The little plant'. Find the bee.",
+              "tip": "Point to each word as you read. When the bee comes, ask: where is the bee?",
+              "icon": "story",
+              "opens": "starbook.first-stories/the-little-plant",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "tuesday",
+          "title": "Find the mat",
+          "colour": "leaf",
+          "tasks": [
+            {
+              "id": "tue-sound",
+              "text": "Robot talk: what is it? Find it in the room!",
+              "tip": "Say slowly: mmm... aaa... t. Ask: what is it? Find a mat! Then: p... aaa... nnn.",
+              "icon": "talk"
+            },
+            {
+              "id": "tue-draw",
+              "text": "Draw a map of your room",
+              "tip": "Say: mmm... aaa... p, map. Draw your bed, the door and you.",
+              "icon": "draw"
+            },
+            {
+              "id": "tue-count",
+              "text": "Show 7 fingers, now 8",
+              "tip": "Hold up 7 fingers. Ask: can you show 1 more? Count them: eight!",
+              "icon": "numbers",
+              "opens": "number-board",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "tue-story",
+              "text": "Read 'One, two, three'. Show it on your fingers!",
+              "tip": "Read a page, then ask: can you show that many fingers?",
+              "icon": "story",
+              "opens": "starbook.first-stories/one-two-three",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "wednesday",
+          "title": "Jump the sounds",
+          "colour": "plum",
+          "tasks": [
+            {
+              "id": "wed-sound",
+              "text": "Say the sounds of sun, jump once for each",
+              "tip": "Say: sss... uuu... nnn. Jump once for each sound. Ask: how many jumps? Three!",
+              "icon": "music"
+            },
+            {
+              "id": "wed-write",
+              "text": "Write your name, then m and s",
+              "tip": "Say the sound as they write: mmm, sss. Praise the try, not the neatness.",
+              "icon": "pencil"
+            },
+            {
+              "id": "wed-count",
+              "text": "Which bag has more toys?",
+              "tip": "Put 6 toys in one bag and 8 in the other. Ask: which has more?",
+              "icon": "numbers",
+              "opens": "number-board",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "wed-story",
+              "text": "Read 'Bath time'. Point to the soap.",
+              "tip": "Read a page, then ask: where is the soap? What do you wash first?",
+              "icon": "story",
+              "opens": "starbook.first-stories/bath-time",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "thursday",
+          "title": "Sounds into words",
+          "colour": "sunflower",
+          "tasks": [
+            {
+              "id": "thu-sound",
+              "text": "Open 'Sound it out: a'. Listen to each word.",
+              "tip": "Play a card. Let them say the sounds with the voice, then the word.",
+              "icon": "letters",
+              "opens": "starbook.vowels/sound-it-out-a"
+            },
+            {
+              "id": "thu-draw",
+              "text": "Draw a mat for your teddy",
+              "tip": "Say: mmm... aaa... t, mat. Ask: what did we draw? Let them say it.",
+              "icon": "draw"
+            },
+            {
+              "id": "thu-count",
+              "text": "Put 7 spoons on a plate, then 1 more",
+              "tip": "Count 7 together. Add 1 more and count again. Say: eight spoons!",
+              "icon": "numbers",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "thu-story",
+              "text": "Read 'Snack time'. Who has three?",
+              "tip": "Ask: who has three? Hold up 3 fingers and count together: one, two, three!",
+              "icon": "story",
+              "opens": "starbook.first-stories/snack-time",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "friday",
+          "title": "Sat and mat",
+          "colour": "tomato",
+          "tasks": [
+            {
+              "id": "fri-sound",
+              "text": "Robot talk with Mumma: say the word!",
+              "tip": "Say slowly: sss... aaa... t. Ask: what is the word? Sat! Then: mmm... aaa... t.",
+              "icon": "talk"
+            },
+            {
+              "id": "fri-write",
+              "text": "Write your name, then a and m",
+              "tip": "Write their name big for them to trace. Say each letter as they write it.",
+              "icon": "pencil"
+            },
+            {
+              "id": "fri-count",
+              "text": "Open 'Count with me 1 to 10'. Count the crayons.",
+              "tip": "Touch each crayon as you count. Say the last number loud: eight crayons!",
+              "icon": "numbers",
+              "opens": "starbook.topics/count-1-10",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "fri-story",
+              "text": "Read 'I help'. Which one can you do?",
+              "tip": "Read a page, then ask: can you do that too? Say thank you when they help.",
+              "icon": "story",
+              "opens": "starbook.first-stories/i-help",
+              "bonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sound-it-out-4",
+      "title": "Sound it out week 4",
+      "intro": "Three little jobs each day, and a story together.",
+      "letters": ["s", "a", "t"],
+      "next": "sound-it-out-5",
+      "everyDay": [
+        {
+          "id": "favourite-part",
+          "text": "Tell Mumma or Papa your favourite part",
+          "tip": "Ask: what was your favourite part? Wait, then ask: why did you like it?",
+          "icon": "talk",
+          "bonus": true
+        }
+      ],
+      "restDays": [
+        "saturday",
+        "sunday"
+      ],
+      "restMessage": "No homework today! Play, draw, dance!",
+      "weekGoal": "Our week together",
+      "habits": [
+        {
+          "id": "teeth-morning",
+          "text": "I brushed my teeth after breakfast",
+          "picture": "toothbrush",
+          "sticker": "sunrise"
+        },
+        {
+          "id": "own-hands",
+          "text": "I ate with my own hands",
+          "picture": "hands"
+        },
+        {
+          "id": "toys",
+          "text": "I put my toys away",
+          "picture": "tidy-up"
+        },
+        {
+          "id": "teeth-night",
+          "text": "I brushed my teeth before bed",
+          "picture": "moon",
+          "sticker": "moon"
+        }
+      ],
+      "days": [
+        {
+          "weekday": "monday",
+          "title": "Point and say",
+          "colour": "sky",
+          "tasks": [
+            {
+              "id": "mon-sound",
+              "text": "Open 'Sound it out: a'. Point and say each sound.",
+              "tip": "Put a finger under each letter. Say its sound, then join: aaa... t, at.",
+              "icon": "letters",
+              "opens": "starbook.vowels/sound-it-out-a"
+            },
+            {
+              "id": "mon-write",
+              "text": "Write your name, then a, s and t",
+              "tip": "Ask them to read their name back to you. Say: you wrote your name!",
+              "icon": "pencil"
+            },
+            {
+              "id": "mon-count",
+              "text": "Count 9 steps as you walk",
+              "tip": "Walk slowly and count each step together. Ask: how many? Say: nine!",
+              "icon": "numbers",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "mon-story",
+              "text": "Read 'Auto ride'. Say zip, zip, zip!",
+              "tip": "Read together. On the zip page, stop and let them say: zip, zip, zip!",
+              "icon": "story",
+              "opens": "starbook.first-stories/auto-ride",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "tuesday",
+          "title": "Read at",
+          "colour": "leaf",
+          "tasks": [
+            {
+              "id": "tue-sound",
+              "text": "Open 'Sound it out: a'. Find sat.",
+              "tip": "Point under s, a and t. Say each sound, then join: sat. Ask: what did you read?",
+              "icon": "letters",
+              "opens": "starbook.vowels/sound-it-out-a"
+            },
+            {
+              "id": "tue-write",
+              "text": "Write a and t, then read 'at' together",
+              "tip": "Say the sounds as they write: aaa, t. Point under each and join: at!",
+              "icon": "pencil"
+            },
+            {
+              "id": "tue-count",
+              "text": "Show 9 fingers, now 10",
+              "tip": "Hold up 9 fingers. Ask: can you show 1 more? Count them: ten!",
+              "icon": "numbers",
+              "opens": "number-board",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "tue-story",
+              "text": "Read 'Four, five, six'. Count the star's points!",
+              "tip": "On the star page, touch each point as you count. Say: five points!",
+              "icon": "story",
+              "opens": "starbook.first-stories/four-five-six",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "wednesday",
+          "title": "Cat on a mat",
+          "colour": "plum",
+          "tasks": [
+            {
+              "id": "wed-sound",
+              "text": "Open 'Sound it out: a'. Read cat and mat.",
+              "tip": "Let them point and say each sound, then play the card. Say it together.",
+              "icon": "letters",
+              "opens": "starbook.vowels/sound-it-out-a"
+            },
+            {
+              "id": "wed-draw",
+              "text": "Draw a cat on a mat",
+              "tip": "Say: c... aaa... t, cat. mmm... aaa... t, mat. Ask: what did we draw?",
+              "icon": "draw"
+            },
+            {
+              "id": "wed-count",
+              "text": "Which line has more spoons?",
+              "tip": "Put 7 spoons in one line and 10 in the other. Ask: which has more?",
+              "icon": "numbers",
+              "opens": "number-board",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "wed-story",
+              "text": "Read 'How I feel'. Show a happy face.",
+              "tip": "Read a page, then ask: can you show me that face? How do you feel today?",
+              "icon": "story",
+              "opens": "starbook.first-stories/how-i-feel",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "thursday",
+          "title": "Three sounds, one word",
+          "colour": "sunflower",
+          "tasks": [
+            {
+              "id": "thu-sound",
+              "text": "Robot talk: three sounds, one word",
+              "tip": "Say: t... aaa... p. Ask: what is the word? Tap! Then try p... aaa... nnn, pan.",
+              "icon": "talk"
+            },
+            {
+              "id": "thu-write",
+              "text": "Write your name, then s, a and t",
+              "tip": "Say each sound as they write it. Then point and read: sat!",
+              "icon": "pencil"
+            },
+            {
+              "id": "thu-count",
+              "text": "Put 9 spoons in a cup, then 1 more",
+              "tip": "Count 9 together. Add 1 more and count again. Say: ten spoons!",
+              "icon": "numbers",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "thu-story",
+              "text": "Read 'One, two, three' again. Blow the candles!",
+              "tip": "Count the candles together on the last page. Then both blow: whoosh!",
+              "icon": "story",
+              "opens": "starbook.first-stories/one-two-three",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "friday",
+          "title": "I can read!",
+          "colour": "tomato",
+          "tasks": [
+            {
+              "id": "fri-sound",
+              "text": "Open 'Sound it out: a'. Read the cards to Papa.",
+              "tip": "Let them point and say the sounds first, then play the card. Say it together.",
+              "icon": "letters",
+              "opens": "starbook.vowels/sound-it-out-a"
+            },
+            {
+              "id": "fri-draw",
+              "text": "Draw a hat, then read hat",
+              "tip": "Write h, a, t under the hat. Point and say: h... aaa... t, hat.",
+              "icon": "draw"
+            },
+            {
+              "id": "fri-count",
+              "text": "Open 'Count with me 1 to 10'. Count to ten!",
+              "tip": "Touch each picture as you count. Say the last number loud: ten bananas!",
+              "icon": "numbers",
+              "opens": "starbook.topics/count-1-10",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "fri-story",
+              "text": "Read 'My family'. Who is in your family?",
+              "tip": "Read a page, then ask: who is in your family? Let them name each one.",
+              "icon": "story",
+              "opens": "starbook.first-stories/my-family",
+              "bonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sound-it-out-5",
+      "title": "Sound it out week 5",
+      "intro": "Three little jobs each day, and a story together.",
+      "letters": ["i", "p", "n"],
+      "next": "sound-it-out-6",
+      "everyDay": [
+        {
+          "id": "favourite-part",
+          "text": "Tell Mumma or Papa your favourite part",
+          "tip": "Ask: what was your favourite part? Wait, then ask: why did you like it?",
+          "icon": "talk",
+          "bonus": true
+        }
+      ],
+      "restDays": [
+        "saturday",
+        "sunday"
+      ],
+      "restMessage": "No homework today! Play, draw, dance!",
+      "weekGoal": "Our week together",
+      "habits": [
+        {
+          "id": "teeth-morning",
+          "text": "I brushed my teeth after breakfast",
+          "picture": "toothbrush",
+          "sticker": "sunrise"
+        },
+        {
+          "id": "own-hands",
+          "text": "I ate with my own hands",
+          "picture": "hands"
+        },
+        {
+          "id": "toys",
+          "text": "I put my toys away",
+          "picture": "tidy-up"
+        },
+        {
+          "id": "teeth-night",
+          "text": "I brushed my teeth before bed",
+          "picture": "moon",
+          "sticker": "moon"
+        }
+      ],
+      "days": [
+        {
+          "weekday": "monday",
+          "title": "Pin and tin",
+          "colour": "sky",
+          "tasks": [
+            {
+              "id": "mon-sound",
+              "text": "Open 'Sound it out: i'. Point and say each sound.",
+              "tip": "Put a finger under each letter. Say its sound, then join: iii... t, it.",
+              "icon": "letters",
+              "opens": "starbook.vowels/sound-it-out-i"
+            },
+            {
+              "id": "mon-write",
+              "text": "Write your name, then i, p and n",
+              "tip": "Say the sound as they write: iii, p, nnn. Praise the try, not the neatness.",
+              "icon": "pencil"
+            },
+            {
+              "id": "mon-count",
+              "text": "Count 6 cups with Mumma",
+              "tip": "Point to each cup as you count. Then ask: how many? Say: six cups!",
+              "icon": "numbers",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "mon-story",
+              "text": "Read 'The mango tree'. Who eats the mango?",
+              "tip": "Read a page, then ask: who eats the mango? Who gets a bit?",
+              "icon": "story",
+              "opens": "starbook.first-stories/the-mango-tree",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "tuesday",
+          "title": "Pan or pin?",
+          "colour": "leaf",
+          "tasks": [
+            {
+              "id": "tue-sound",
+              "text": "Is it pan or pin? Point and say.",
+              "tip": "Write pan and pin. Point under each sound and say it. Ask: which one is pin?",
+              "icon": "letters"
+            },
+            {
+              "id": "tue-draw",
+              "text": "Draw a pin and a pan",
+              "tip": "Say: p... iii... nnn, pin. p... aaa... nnn, pan. Ask: what changed?",
+              "icon": "draw"
+            },
+            {
+              "id": "tue-count",
+              "text": "Show 5 fingers, now 6",
+              "tip": "Hold up 5 fingers, then 1 from the other hand. Ask: how many now? Six!",
+              "icon": "numbers",
+              "opens": "number-board",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "tue-story",
+              "text": "Read 'Snack time'. Count all the food!",
+              "tip": "Touch each food and keep counting: one, two, three... Say: nine!",
+              "icon": "story",
+              "opens": "starbook.first-stories/snack-time",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "wednesday",
+          "title": "Sit and tip",
+          "colour": "plum",
+          "tasks": [
+            {
+              "id": "wed-sound",
+              "text": "Open 'Sound it out: i'. Read sit and tip.",
+              "tip": "Let them point and say each sound, then play the card. Say it together.",
+              "icon": "letters",
+              "opens": "starbook.vowels/sound-it-out-i"
+            },
+            {
+              "id": "wed-write",
+              "text": "Write your name, then i and p",
+              "tip": "Say the sound as they write: iii, p. Praise the try, not the neatness.",
+              "icon": "pencil"
+            },
+            {
+              "id": "wed-count",
+              "text": "Which pile has more books?",
+              "tip": "Make a pile of 4 books and a pile of 6. Ask: which has more?",
+              "icon": "numbers",
+              "opens": "number-board",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "wed-story",
+              "text": "Read 'Good morning'. What do you do first?",
+              "tip": "Read a page, then ask: what do you do first in the morning? Then what?",
+              "icon": "story",
+              "opens": "starbook.first-stories/good-morning",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "thursday",
+          "title": "Sat or sit?",
+          "colour": "sunflower",
+          "tasks": [
+            {
+              "id": "thu-sound",
+              "text": "Mix them up: read sat, then sit",
+              "tip": "Write sat and sit. Point and say each sound. Ask: which one has iii?",
+              "icon": "letters"
+            },
+            {
+              "id": "thu-draw",
+              "text": "Draw a big pig",
+              "tip": "Write p, i, g under it. Point and say: p... iii... g, pig.",
+              "icon": "draw"
+            },
+            {
+              "id": "thu-count",
+              "text": "Put 5 spoons in a cup, then 1 more",
+              "tip": "Count 5 together. Add 1 more and count again. Say: six spoons!",
+              "icon": "numbers",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "thu-story",
+              "text": "Read 'One, two, three'. Find the two socks.",
+              "tip": "Ask: where are the socks? Count them: one, two! Say: two socks!",
+              "icon": "story",
+              "opens": "starbook.first-stories/one-two-three",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "friday",
+          "title": "Read to Mumma",
+          "colour": "tomato",
+          "tasks": [
+            {
+              "id": "fri-sound",
+              "text": "Open 'Sound it out: i'. Read the cards to Mumma.",
+              "tip": "Let them point and say the sounds first, then play the card. Say it together.",
+              "icon": "letters",
+              "opens": "starbook.vowels/sound-it-out-i"
+            },
+            {
+              "id": "fri-write",
+              "text": "Write your name, then p and n",
+              "tip": "Say the sound as they write: p, nnn. Praise the try, not the neatness.",
+              "icon": "pencil"
+            },
+            {
+              "id": "fri-count",
+              "text": "Open 'Count with me 1 to 10'. Count the balloons.",
+              "tip": "Touch each balloon as you count. Say the last number loud: six balloons!",
+              "icon": "numbers",
+              "opens": "starbook.topics/count-1-10",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "fri-story",
+              "text": "Read 'The pond'. Find the fish.",
+              "tip": "Read a page, then ask: where is the fish? What else is in the pond?",
+              "icon": "story",
+              "opens": "starbook.first-stories/the-pond",
+              "bonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sound-it-out-6",
+      "title": "Sound it out week 6",
+      "intro": "Three little jobs each day, and a story together.",
+      "letters": ["o", "d", "g"],
+      "next": "sound-it-out-7",
+      "everyDay": [
+        {
+          "id": "favourite-part",
+          "text": "Tell Mumma or Papa your favourite part",
+          "tip": "Ask: what was your favourite part? Wait, then ask: why did you like it?",
+          "icon": "talk",
+          "bonus": true
+        }
+      ],
+      "restDays": [
+        "saturday",
+        "sunday"
+      ],
+      "restMessage": "No homework today! Play, draw, dance!",
+      "weekGoal": "Our week together",
+      "habits": [
+        {
+          "id": "teeth-morning",
+          "text": "I brushed my teeth after breakfast",
+          "picture": "toothbrush",
+          "sticker": "sunrise"
+        },
+        {
+          "id": "own-hands",
+          "text": "I ate with my own hands",
+          "picture": "hands"
+        },
+        {
+          "id": "toys",
+          "text": "I put my toys away",
+          "picture": "tidy-up"
+        },
+        {
+          "id": "teeth-night",
+          "text": "I brushed my teeth before bed",
+          "picture": "moon",
+          "sticker": "moon"
+        }
+      ],
+      "days": [
+        {
+          "weekday": "monday",
+          "title": "Dog and pot",
+          "colour": "sky",
+          "tasks": [
+            {
+              "id": "mon-sound",
+              "text": "Open 'Sound it out: o, u, e'. Find the dog.",
+              "tip": "Point under d, o and g. Say each sound, then join: dog.",
+              "icon": "letters",
+              "opens": "starbook.vowels/sound-it-out-oue"
+            },
+            {
+              "id": "mon-write",
+              "text": "Write your name, then o, d and g",
+              "tip": "Say the sound as they write: ooo, d, g. Praise the try, not the neatness.",
+              "icon": "pencil"
+            },
+            {
+              "id": "mon-count",
+              "text": "Count 7 pots and pans with Papa",
+              "tip": "Point to each pot as you count. Then ask: how many? Say: seven!",
+              "icon": "numbers",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "mon-story",
+              "text": "Read 'I see'. Find the cup.",
+              "tip": "Point to each word as you read. When the cup comes, ask: where is the cup?",
+              "icon": "story",
+              "opens": "starbook.first-stories/i-see",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "tuesday",
+          "title": "Find the dog",
+          "colour": "leaf",
+          "tasks": [
+            {
+              "id": "tue-sound",
+              "text": "Read 'dog', then find the dog in 'Animals'",
+              "tip": "Write dog. Point and say: d... ooo... g. Then find the dog together.",
+              "icon": "letters",
+              "opens": "starbook.topics/animals"
+            },
+            {
+              "id": "tue-draw",
+              "text": "Draw a pot and a top",
+              "tip": "Say: p... ooo... t, pot. t... ooo... p, top. Ask: what is the same?",
+              "icon": "draw"
+            },
+            {
+              "id": "tue-count",
+              "text": "Show 6 fingers, now 7",
+              "tip": "Hold up 6 fingers. Ask: can you show 1 more? Count them: seven!",
+              "icon": "numbers",
+              "opens": "number-board",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "tue-story",
+              "text": "Read 'Four, five, six'. Count the six sides!",
+              "tip": "On the six page, touch each side as you count. Say: six sides!",
+              "icon": "story",
+              "opens": "starbook.first-stories/four-five-six",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "wednesday",
+          "title": "Hop, hop",
+          "colour": "plum",
+          "tasks": [
+            {
+              "id": "wed-sound",
+              "text": "Read hop, then hop 3 times",
+              "tip": "Write hop. Point and say: h... ooo... p. Then hop together and count.",
+              "icon": "music"
+            },
+            {
+              "id": "wed-write",
+              "text": "Write your name, then d and g",
+              "tip": "Say the sound as they write: d, g. Praise the try, not the neatness.",
+              "icon": "pencil"
+            },
+            {
+              "id": "wed-count",
+              "text": "Which line has more cups?",
+              "tip": "Put 5 cups in one line and 7 in the other. Ask: which has more?",
+              "icon": "numbers",
+              "opens": "number-board",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "wed-story",
+              "text": "Read 'Bath time'. Find the bubbles!",
+              "tip": "When the bubbles come, pretend to pop them together: pop, pop, pop!",
+              "icon": "story",
+              "opens": "starbook.first-stories/bath-time",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "thursday",
+          "title": "Dig, dog, pig",
+          "colour": "sunflower",
+          "tasks": [
+            {
+              "id": "thu-sound",
+              "text": "Mix them up: read dig, dog and pig",
+              "tip": "Write the three words. Point and say each sound. Let them pick one first.",
+              "icon": "letters"
+            },
+            {
+              "id": "thu-draw",
+              "text": "Draw a dog digging",
+              "tip": "Say: d... iii... g, dig. d... ooo... g, dog. Ask: what is the dog doing?",
+              "icon": "draw"
+            },
+            {
+              "id": "thu-count",
+              "text": "Put 6 toys in a line, then 1 more",
+              "tip": "Count 6 together. Add 1 more and count again. Say: seven toys!",
+              "icon": "numbers",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "thu-story",
+              "text": "Read 'Snack time'. Who has one?",
+              "tip": "Ask: who has one? Find the mango and the banana. Say: one each!",
+              "icon": "story",
+              "opens": "starbook.first-stories/snack-time",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "friday",
+          "title": "Read to Papa",
+          "colour": "tomato",
+          "tasks": [
+            {
+              "id": "fri-sound",
+              "text": "Open 'Sound it out: o, u, e'. Read the o words to Papa.",
+              "tip": "Let them point and say the sounds first, then play the card. Say it together.",
+              "icon": "letters",
+              "opens": "starbook.vowels/sound-it-out-oue"
+            },
+            {
+              "id": "fri-write",
+              "text": "Write your name, then o",
+              "tip": "Say the sound as they write: ooo. Praise the try, not the neatness.",
+              "icon": "pencil"
+            },
+            {
+              "id": "fri-count",
+              "text": "Open 'Count with me 1 to 10'. Count the flowers.",
+              "tip": "Touch each flower as you count. Say the last number loud: seven flowers!",
+              "icon": "numbers",
+              "opens": "starbook.topics/count-1-10",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "fri-story",
+              "text": "Read 'Good night'. Who reads a story?",
+              "tip": "Read a page, then ask: who reads you a story? Which story do you like?",
+              "icon": "story",
+              "opens": "starbook.first-stories/good-night",
+              "bonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sound-it-out-7",
+      "title": "Sound it out week 7",
+      "intro": "Three little jobs each day, and a story together.",
+      "letters": ["u", "e"],
+      "next": "sound-it-out-8",
+      "everyDay": [
+        {
+          "id": "favourite-part",
+          "text": "Tell Mumma or Papa your favourite part",
+          "tip": "Ask: what was your favourite part? Wait, then ask: why did you like it?",
+          "icon": "talk",
+          "bonus": true
+        }
+      ],
+      "restDays": [
+        "saturday",
+        "sunday"
+      ],
+      "restMessage": "No homework today! Play, draw, dance!",
+      "weekGoal": "Our week together",
+      "habits": [
+        {
+          "id": "teeth-morning",
+          "text": "I brushed my teeth after breakfast",
+          "picture": "toothbrush",
+          "sticker": "sunrise"
+        },
+        {
+          "id": "own-hands",
+          "text": "I ate with my own hands",
+          "picture": "hands"
+        },
+        {
+          "id": "toys",
+          "text": "I put my toys away",
+          "picture": "tidy-up"
+        },
+        {
+          "id": "teeth-night",
+          "text": "I brushed my teeth before bed",
+          "picture": "moon",
+          "sticker": "moon"
+        }
+      ],
+      "days": [
+        {
+          "weekday": "monday",
+          "title": "Sun and bus",
+          "colour": "sky",
+          "tasks": [
+            {
+              "id": "mon-sound",
+              "text": "Open 'Sound it out: o, u, e'. Find the sun.",
+              "tip": "Point under s, u and n. Say each sound, then join: sun.",
+              "icon": "letters",
+              "opens": "starbook.vowels/sound-it-out-oue"
+            },
+            {
+              "id": "mon-write",
+              "text": "Write your name, then u and e",
+              "tip": "Say the sound as they write: uuu, eee. Praise the try, not the neatness.",
+              "icon": "pencil"
+            },
+            {
+              "id": "mon-count",
+              "text": "Count 8 books with Mumma",
+              "tip": "Point to each book as you count. Then ask: how many? Say: eight books!",
+              "icon": "numbers",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "mon-story",
+              "text": "Read 'The red hen'. What can the hen do?",
+              "tip": "Read a page, then ask: what can the hen do? Can you run and dig too?",
+              "icon": "story",
+              "opens": "starbook.first-stories/the-red-hen",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "tuesday",
+          "title": "Tap the sounds",
+          "colour": "leaf",
+          "tasks": [
+            {
+              "id": "tue-sound",
+              "text": "How many sounds in 'sun'? Tap them",
+              "tip": "Say: sss, uuu, nnn. Tap a finger for each. Ask: how many taps? Three!",
+              "icon": "talk"
+            },
+            {
+              "id": "tue-draw",
+              "text": "Draw a red bus",
+              "tip": "Write bus under it. Point and say: b... uuu... sss, bus.",
+              "icon": "draw"
+            },
+            {
+              "id": "tue-count",
+              "text": "Show 7 fingers, now 8",
+              "tip": "Hold up 7 fingers. Ask: can you show 1 more? Count them: eight!",
+              "icon": "numbers",
+              "opens": "number-board",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "tue-story",
+              "text": "Read 'One, two, three'. Count the books!",
+              "tip": "On the books page, touch each book as you count. Say: three books!",
+              "icon": "story",
+              "opens": "starbook.first-stories/one-two-three",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "wednesday",
+          "title": "Hen and pen",
+          "colour": "plum",
+          "tasks": [
+            {
+              "id": "wed-sound",
+              "text": "Open 'Sound it out: o, u, e'. Read hen and pen.",
+              "tip": "Let them point and say each sound, then play the card. Say it together.",
+              "icon": "letters",
+              "opens": "starbook.vowels/sound-it-out-oue"
+            },
+            {
+              "id": "wed-write",
+              "text": "Write 'hen' sound by sound with Papa",
+              "tip": "Say h, write h. Say eee, write e. Say nnn, write n. Then read it together.",
+              "icon": "pencil"
+            },
+            {
+              "id": "wed-count",
+              "text": "Which bag has more toys?",
+              "tip": "Put 6 toys in one bag and 8 in the other. Ask: which has more?",
+              "icon": "numbers",
+              "opens": "number-board",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "wed-story",
+              "text": "Read 'My birthday'. Who cuts the cake?",
+              "tip": "Read a page, then ask: who cuts the cake? Which cake do you like?",
+              "icon": "story",
+              "opens": "starbook.first-stories/my-birthday",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "thursday",
+          "title": "Tap the words",
+          "colour": "sunflower",
+          "tasks": [
+            {
+              "id": "thu-sound",
+              "text": "Tap the sounds in hen, ten and cup",
+              "tip": "Say each word slowly and tap a finger for each sound. Ask: how many taps?",
+              "icon": "talk"
+            },
+            {
+              "id": "thu-draw",
+              "text": "Draw ten hens",
+              "tip": "Write ten under them. Point and say: t... eee... nnn, ten.",
+              "icon": "draw"
+            },
+            {
+              "id": "thu-count",
+              "text": "Put 7 spoons on a plate, then 1 more",
+              "tip": "Count 7 together. Add 1 more and count again. Say: eight spoons!",
+              "icon": "numbers",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "thu-story",
+              "text": "Read 'Four, five, six'. Count the chair's legs!",
+              "tip": "On the chair page, touch each leg as you count. Say: four legs!",
+              "icon": "story",
+              "opens": "starbook.first-stories/four-five-six",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "friday",
+          "title": "Bug in a cup",
+          "colour": "tomato",
+          "tasks": [
+            {
+              "id": "fri-sound",
+              "text": "Read bug and cup, then find a cup",
+              "tip": "Write bug and cup. Point and say each sound. Then find a cup at home.",
+              "icon": "letters"
+            },
+            {
+              "id": "fri-write",
+              "text": "Write your name, then e",
+              "tip": "Say the sound as they write: eee. Praise the try, not the neatness.",
+              "icon": "pencil"
+            },
+            {
+              "id": "fri-count",
+              "text": "Open 'Count with me 1 to 10'. Count the crayons.",
+              "tip": "Touch each crayon as you count. Say the last number loud: eight crayons!",
+              "icon": "numbers",
+              "opens": "starbook.topics/count-1-10",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "fri-story",
+              "text": "Read 'The little plant'. What comes first?",
+              "tip": "Read a page, then ask: what comes first, the rain or the plant?",
+              "icon": "story",
+              "opens": "starbook.first-stories/the-little-plant",
+              "bonus": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sound-it-out-8",
+      "title": "Sound it out week 8",
+      "intro": "Three little jobs each day, and a story together.",
+      "next": "sound-it-out-1",
+      "everyDay": [
+        {
+          "id": "favourite-part",
+          "text": "Tell Mumma or Papa your favourite part",
+          "tip": "Ask: what was your favourite part? Wait, then ask: why did you like it?",
+          "icon": "talk",
+          "bonus": true
+        }
+      ],
+      "restDays": [
+        "saturday",
+        "sunday"
+      ],
+      "restMessage": "No homework today! Play, draw, dance!",
+      "weekGoal": "Our week together",
+      "habits": [
+        {
+          "id": "teeth-morning",
+          "text": "I brushed my teeth after breakfast",
+          "picture": "toothbrush",
+          "sticker": "sunrise"
+        },
+        {
+          "id": "own-hands",
+          "text": "I ate with my own hands",
+          "picture": "hands"
+        },
+        {
+          "id": "toys",
+          "text": "I put my toys away",
+          "picture": "tidy-up"
+        },
+        {
+          "id": "teeth-night",
+          "text": "I brushed my teeth before bed",
+          "picture": "moon",
+          "sticker": "moon"
+        }
+      ],
+      "days": [
+        {
+          "weekday": "monday",
+          "title": "I see",
+          "colour": "sky",
+          "tasks": [
+            {
+              "id": "mon-sound",
+              "text": "Open 'Sound it out: a'. Read your best three.",
+              "tip": "Let them pick three cards and read them to you. Say each word together.",
+              "icon": "letters",
+              "opens": "starbook.vowels/sound-it-out-a"
+            },
+            {
+              "id": "mon-write",
+              "text": "Write 'I see' with Mumma",
+              "tip": "Write I see big for them to trace. Point under each word and read it together.",
+              "icon": "pencil"
+            },
+            {
+              "id": "mon-count",
+              "text": "Count 9 steps as you walk",
+              "tip": "Walk slowly and count each step together. Ask: how many? Say: nine!",
+              "icon": "numbers",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "mon-story",
+              "text": "Read 'I see'. You read 'I see', I read the rest.",
+              "tip": "Point under each word. Stop on I see and let them read it. You read the rest.",
+              "icon": "story",
+              "opens": "starbook.first-stories/i-see",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "tuesday",
+          "title": "I can",
+          "colour": "leaf",
+          "tasks": [
+            {
+              "id": "tue-sound",
+              "text": "Open 'Sound it out: i'. Read your best three.",
+              "tip": "Let them pick three cards and read them to you. Say each word together.",
+              "icon": "letters",
+              "opens": "starbook.vowels/sound-it-out-i"
+            },
+            {
+              "id": "tue-draw",
+              "text": "Draw what you can do",
+              "tip": "Write I can under the picture. Point under each word and read it together.",
+              "icon": "draw"
+            },
+            {
+              "id": "tue-count",
+              "text": "Show 9 fingers, now 10",
+              "tip": "Hold up 9 fingers. Ask: can you show 1 more? Count them: ten!",
+              "icon": "numbers",
+              "opens": "number-board",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "tue-story",
+              "text": "Point to each word as we read 'I can'",
+              "tip": "Move your finger under each word. Let them read I and can; you read the rest.",
+              "icon": "story",
+              "opens": "starbook.first-stories/i-can",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "wednesday",
+          "title": "The pond",
+          "colour": "plum",
+          "tasks": [
+            {
+              "id": "wed-sound",
+              "text": "Open 'Sound it out: o, u, e'. Read your best three.",
+              "tip": "Let them pick three cards and read them to you. Say each word together.",
+              "icon": "letters",
+              "opens": "starbook.vowels/sound-it-out-oue"
+            },
+            {
+              "id": "wed-write",
+              "text": "Write 'the' with Papa",
+              "tip": "Write the big to trace. Say: we see this word a lot. Find it in a story.",
+              "icon": "pencil"
+            },
+            {
+              "id": "wed-count",
+              "text": "Which line has more spoons?",
+              "tip": "Put 7 spoons in one line and 10 in the other. Ask: which has more?",
+              "icon": "numbers",
+              "opens": "number-board",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "wed-story",
+              "text": "Read 'The pond'. You read 'the' each time.",
+              "tip": "Point under each word. Stop on each the and let them read it.",
+              "icon": "story",
+              "opens": "starbook.first-stories/the-pond",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "thursday",
+          "title": "Robot reader",
+          "colour": "sunflower",
+          "tasks": [
+            {
+              "id": "thu-sound",
+              "text": "Robot talk: you say the sounds, I say the word",
+              "tip": "Let them say a word in robot sounds: d... ooo... g. You join it: dog! Then swap.",
+              "icon": "talk"
+            },
+            {
+              "id": "thu-draw",
+              "text": "Draw the moon and a star",
+              "tip": "Write moon and star under them. Read them together, pointing under each word.",
+              "icon": "draw"
+            },
+            {
+              "id": "thu-count",
+              "text": "Put 9 spoons in a cup, then 1 more",
+              "tip": "Count 9 together. Add 1 more and count again. Say: ten spoons!",
+              "icon": "numbers",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "thu-story",
+              "text": "Read 'Good night'. Find the word 'the'.",
+              "tip": "Point under each word as you read. Ask: can you find the? Read it together.",
+              "icon": "story",
+              "opens": "starbook.first-stories/good-night",
+              "bonus": true
+            }
+          ]
+        },
+        {
+          "weekday": "friday",
+          "title": "All the words",
+          "colour": "tomato",
+          "tasks": [
+            {
+              "id": "fri-sound",
+              "text": "Read sat, pin, dog and sun to Papa",
+              "tip": "Write the four words. Let them point and say each sound, then the word.",
+              "icon": "letters"
+            },
+            {
+              "id": "fri-write",
+              "text": "Write your name, then read it to Papa",
+              "tip": "Point under each letter as they read. Say: you read your name!",
+              "icon": "pencil"
+            },
+            {
+              "id": "fri-count",
+              "text": "Open 'Count with me 1 to 10'. Count to ten!",
+              "tip": "Touch each picture as you count. Say the last number loud: ten bananas!",
+              "icon": "numbers",
+              "opens": "starbook.topics/count-1-10",
+              "cheer": "You did your counting!"
+            },
+            {
+              "id": "fri-story",
+              "text": "Read 'I see' again. Read the last word too!",
+              "tip": "Read I see together. Stop on the last word: cat, hen. Let them sound it out.",
+              "icon": "story",
+              "opens": "starbook.first-stories/i-see",
+              "bonus": true
+            }
+          ]
         }
       ]
     },
