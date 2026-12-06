@@ -93,6 +93,12 @@ SPOKEN = {
     "Write your name, then s, a and t": "Write your name, then s, [a](/ˈA/) and t",
     "Write a and t, then read 'at' together": "Write [a](/ˈA/) and t, then read 'at' together",
     "Sound it out: a": "Sound it out: [a](/ˈA/)",
+    "Open 'Sound it out: a'. Listen to each word.": "Open 'Sound it out: [a](/ˈA/)'. Listen to each word.",
+    "Open 'Sound it out: a'. Point and say each sound.": "Open 'Sound it out: [a](/ˈA/)'. Point and say each sound.",
+    "Open 'Sound it out: a'. Find sat.": "Open 'Sound it out: [a](/ˈA/)'. Find sat.",
+    "Open 'Sound it out: a'. Read cat and mat.": "Open 'Sound it out: [a](/ˈA/)'. Read cat and mat.",
+    "Open 'Sound it out: a'. Read the cards to Papa.": "Open 'Sound it out: [a](/ˈA/)'. Read the cards to Papa.",
+    "Open 'Sound it out: a'. Read your best three.": "Open 'Sound it out: [a](/ˈA/)'. Read your best three.",
     # Sound it out cards: each sound, then the word.
     "aaa... t. at.": "[aaa](/æːː/)... [t](/t/). at.",
     "sss... aaa... t. sat.": "[sss](/sːː/)... [aaa](/æːː/)... [t](/t/). sat.",
