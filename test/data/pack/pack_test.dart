@@ -253,6 +253,103 @@ void main() {
       ]);
       expect(check(1), ['sheets[1].next: must be text']);
     });
+
+    test('a course whose sheets break the next chain, are not in the pack or '
+        'sit in two courses, or whose then is not a course, and takes a last '
+        'sheet that loops or has no next', () {
+      final first = validPack()['sheets'][0] as Map<String, dynamic>;
+      List<String> check(
+        List<Map<String, dynamic>> courses, {
+        Object? lastNext = 'a',
+      }) {
+        final p = validPack();
+        p['sheets'] = [
+          {...first, 'id': 'a', 'next': 'b'},
+          {...first, 'id': 'b', 'next': 'c'},
+          {...first, 'id': 'c', 'next': ?lastNext},
+          {...first, 'id': 'd'},
+        ];
+        p['courses'] = courses;
+        return validatePack(p);
+      }
+
+      Map<String, dynamic> course(List<String> sheets, [Object? then]) => {
+        'id': 'one',
+        'title': 'One',
+        'sheets': sheets,
+        'then': ?then,
+      };
+
+      expect(
+        check([
+          course(['a', 'b', 'c']),
+        ]),
+        isEmpty,
+      );
+      expect(
+        check([
+          course(['a', 'b', 'c']),
+        ], lastNext: null),
+        isEmpty,
+      );
+      expect(
+        check([
+          course(['a', 'b', 'c'], 'two'),
+          {
+            'id': 'two',
+            'title': 'Two',
+            'about': 'Four.',
+            'sheets': ['d'],
+            'then': 'other.pack/x',
+          },
+        ]),
+        isEmpty,
+      );
+      expect(
+        check([
+          course(['a', 'c']),
+        ]),
+        ['courses[0].sheets[0]: next is not c'],
+      );
+      expect(
+        check([
+          course(['a', 'b', 'c']),
+        ], lastNext: 'b'),
+        ['courses[0].sheets[2]: next is not a'],
+      );
+      expect(
+        check([
+          course(['a', 'week-9']),
+        ]),
+        ['courses[0].sheets[1]: "week-9" is not a sheet in this pack'],
+      );
+      expect(
+        check([
+          course(['d']),
+          {
+            ...course(['d']),
+            'id': 'two',
+          },
+        ]),
+        ['courses[1].sheets[0]: "d" is already in courses[0]'],
+      );
+      expect(
+        check([
+          course(['a', 'b', 'c'], 'two'),
+        ]),
+        ['courses[0].then: "two" is not a course in this pack'],
+      );
+      expect(check([course([])]), ['courses[0].sheets: must not be empty']);
+      expect(
+        check([
+          {
+            ...course(['d']),
+            'about': 'x' * 81,
+          },
+        ]),
+        ['courses[0].about: must be 80 characters or fewer'],
+      );
+    });
   });
 
   test(
@@ -368,11 +465,8 @@ void main() {
       for (final text in (await loadDefaultPacks() as Right).value as List)
         (parsePack(text as String) as Right).value as Pack,
     ];
-    final sheets = {
-      for (final s
-          in packs.firstWhere((p) => p.id == 'starbook.sample-week').sheets)
-        s.id: s,
-    };
+    final sample = packs.firstWhere((p) => p.id == 'starbook.sample-week');
+    final sheets = {for (final s in sample.sheets) s.id: s};
     final clips = {
       for (final c
           in ((jsonDecode(
@@ -419,11 +513,11 @@ void main() {
     final ids = [...weeks.keys, ...soundItOut.keys];
     for (final (i, id) in ids.indexed) {
       final sheet = sheets[id]!;
-      expect(
-        sheet.next,
-        id == 'sound-it-out-8' ? 'sound-it-out-1' : ids[i + 1],
-        reason: id,
-      );
+      expect(sheet.next, switch (id) {
+        'little-learner-9' => 'little-learner',
+        'sound-it-out-8' => 'sound-it-out-1',
+        _ => ids[i + 1],
+      }, reason: id);
       expect(sheet.letters, weeks[id] ?? soundItOut[id]);
       expect([for (final h in sheet.habits) h.id], habits);
       final writing = [
@@ -455,6 +549,13 @@ void main() {
       }
     }
     expect(sheets['superstar-week']!.next, isNull);
+    expect(
+      [for (final c in sample.courses) '${c.id} ${c.sheets} ${c.then}'],
+      [
+        'letter-sounds ${weeks.keys.toList()} sound-it-out',
+        'sound-it-out ${soundItOut.keys.toList()} null',
+      ],
+    );
   });
 
   test('the Little learner week has the four cue habits in day order, and the '
