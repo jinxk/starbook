@@ -84,8 +84,8 @@ class CoursesScreen extends ConsumerWidget {
                                     Colours.ink,
                                   ).copyWith(height: 1.4),
                                 ),
-                              const SizedBox(height: 8),
-                              if (next?.course == course)
+                              if (next?.course == course) ...[
+                                const SizedBox(height: 8),
                                 Text(
                                   next!.week == 1
                                       ? 'Starts next week'
@@ -95,8 +95,13 @@ class CoursesScreen extends ConsumerWidget {
                                     FontWeight.w500,
                                     Colours.leaf,
                                   ).copyWith(height: 1.4),
-                                )
-                              else
+                                ),
+                              ]
+                              // In its week 1 the course has just started, and
+                              // a pick of its first sheet would change nothing.
+                              else if (now?.course != course ||
+                                  now!.week > 1) ...[
+                                const SizedBox(height: 8),
                                 parentButton(
                                   now?.course == course
                                       ? 'Start again next week'
@@ -104,6 +109,7 @@ class CoursesScreen extends ConsumerWidget {
                                   () => _start(context, ref, pack, course),
                                   ghost: true,
                                 ),
+                              ],
                             ],
                           ),
                         ),
