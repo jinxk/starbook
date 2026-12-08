@@ -1,7 +1,7 @@
 {
   "starbook": 1,
   "id": "starbook.vowels",
-  "revision": 5,
+  "revision": 6,
   "title": "Short vowel word books",
   "author": "Starbook",
   "license": "CC0-1.0",
@@ -499,6 +499,142 @@
           "word": "Ww",
           "picture": "watermelon",
           "say": "W. W for watermelon."
+        }
+      ]
+    },
+    {
+      "id": "how-to-write",
+      "title": "How to write it",
+      "cards": [
+        {
+          "word": "m",
+          "big": "m",
+          "say": "M. Down, up and over, up and over."
+        },
+        {
+          "word": "s",
+          "big": "s",
+          "say": "S. Round like c, then round back."
+        },
+        {
+          "word": "t",
+          "big": "t",
+          "say": "T. Down, then cross."
+        },
+        {
+          "word": "b",
+          "big": "b",
+          "say": "B. Down tall, up, round."
+        },
+        {
+          "word": "k",
+          "big": "k",
+          "say": "K. Down tall, in, out."
+        },
+        {
+          "word": "f",
+          "big": "f",
+          "say": "F. Over, down, cross."
+        },
+        {
+          "word": "d",
+          "big": "d",
+          "say": "D. Round like c, up tall, down."
+        },
+        {
+          "word": "j",
+          "big": "j",
+          "say": "J. Down, hook, dot."
+        },
+        {
+          "word": "n",
+          "big": "n",
+          "say": "N. Down, up and over."
+        },
+        {
+          "word": "p",
+          "big": "p",
+          "say": "P. Down low, up, round."
+        },
+        {
+          "word": "v",
+          "big": "v",
+          "say": "V. Slide down, slide up."
+        },
+        {
+          "word": "l",
+          "big": "l",
+          "say": "L. Down tall."
+        },
+        {
+          "word": "z",
+          "big": "z",
+          "say": "Z. Across, slide down, across."
+        },
+        {
+          "word": "r",
+          "big": "r",
+          "say": "R. Down, up and over."
+        },
+        {
+          "word": "x",
+          "big": "x",
+          "say": "X. Slide down, slide across the other way."
+        },
+        {
+          "word": "a",
+          "big": "a",
+          "say": "A. Round like c, up, down."
+        },
+        {
+          "word": "e",
+          "big": "e",
+          "say": "E. Across, round."
+        },
+        {
+          "word": "i",
+          "big": "i",
+          "say": "I. Down, dot."
+        },
+        {
+          "word": "o",
+          "big": "o",
+          "say": "O. Round and close."
+        },
+        {
+          "word": "u",
+          "big": "u",
+          "say": "U. Down, round, up, down."
+        },
+        {
+          "word": "g",
+          "big": "g",
+          "say": "G. Round like c, up, down, hook."
+        },
+        {
+          "word": "h",
+          "big": "h",
+          "say": "H. Down tall, up and over, down."
+        },
+        {
+          "word": "y",
+          "big": "y",
+          "say": "Y. Slide down, slide down long."
+        },
+        {
+          "word": "q",
+          "big": "q",
+          "say": "Q. Round like c, up, down low, flick."
+        },
+        {
+          "word": "c",
+          "big": "c",
+          "say": "C. Round, stop open."
+        },
+        {
+          "word": "w",
+          "big": "w",
+          "say": "W. Down, up, down, up."
         }
       ]
     },

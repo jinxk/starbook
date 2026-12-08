@@ -105,6 +105,7 @@ SPOKEN = {
     "Write small letters a to z": "Write small letters [a](/ˈA/) to z",
     "A for apple": "[A](/ˈA/) for apple",
     "A for ant": "[A](/ˈA/) for ant",
+    "A. Round like c, up, down.": "[A](/ˈA/). Round like c, up, down.",
     # Sound it out cards: each sound, then the word.
     "aaa... t. at.": "[aaa](/æːː/)... [t](/t/). at.",
     "sss... aaa... t. sat.": "[sss](/sːː/)... [aaa](/æːː/)... [t](/t/). sat.",
