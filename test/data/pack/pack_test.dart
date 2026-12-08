@@ -755,6 +755,65 @@ void main() {
     }
   });
 
+  test('How to write it has one card per letter in the order the Letter '
+      'sounds course teaches them, shows the small letter big with no picture, '
+      'says the letter name first, and every line has a Heart clip', () {
+    final vowels =
+        jsonDecode(File('packs/vowels.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final week =
+        jsonDecode(File('packs/sample-week.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final course =
+        (week['courses'] as List).firstWhere(
+              (c) => (c as Map)['id'] == 'letter-sounds',
+            )
+            as Map<String, dynamic>;
+    final sheets = {
+      for (final s in (week['sheets'] as List).cast<Map<String, dynamic>>())
+        s['id']: s,
+    };
+    final taught = [
+      for (final id in course['sheets'] as List)
+        ...(sheets[id]!['letters'] as List).cast<String>(),
+    ];
+    final book =
+        (vowels['wordbooks'] as List).firstWhere(
+              (b) => (b as Map)['id'] == 'how-to-write',
+            )
+            as Map<String, dynamic>;
+    final voice =
+        jsonDecode(
+              utf8.decode(
+                ZipDecoder()
+                        .decodeBytes(
+                          File(
+                            'assets/voices/heart.starbook-voice',
+                          ).readAsBytesSync(),
+                        )
+                        .find('voice.json')!
+                        .content
+                    as List<int>,
+              ),
+            )
+            as Map<String, dynamic>;
+    final clips = {
+      for (final c in (voice['clips'] as List).cast<Map<String, dynamic>>())
+        c['text'] as String,
+    };
+    final cards = (book['cards'] as List).cast<Map<String, dynamic>>();
+    expect(taught.toSet().length, 26);
+    expect(cards.map((c) => c['big']), taught);
+    expect(clips, contains(book['title']));
+    for (final card in cards) {
+      final letter = card['big'] as String;
+      expect(card['word'], letter);
+      expect(card['picture'], isNull, reason: letter);
+      expect(card['say'], startsWith('${letter.toUpperCase()}. '));
+      expect(clips, contains(card['say']));
+    }
+  });
+
   test('every card in the fruits, vegetables, animals and helpers books says '
       'its word, then one meaning sentence under 8 words', () {
     final json =

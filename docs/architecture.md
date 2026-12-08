@@ -219,6 +219,7 @@ Few, and each one pins a rule, a boundary, a bug that once happened or a flow ac
 - every card in the fruits, vegetables, animals and helpers books says its word, then one meaning sentence under 8 words.
 - a story page ask must be text of one line, 45 characters at most after trimming; every default story page has an ask, and each story has one ask that points to a word on its page.
 - the Letter sounds book has A to Z once each, B D P T K first and C, W last, its word is the letter pair, and only m, s, f, l, n, r, v, z and the five vowels say a sound, each from a fixed list; every other card says the letter and a word.
+- How to write it has one card per letter in the order the Letter sounds course teaches them, shows the small letter big with no picture, says the letter name first, and every line has a Heart clip.
 - the Little learner week has the four cue habits in day order (`teeth-morning`, `own-hands`, `toys`, `teeth-night`) and the Superstar week keeps its six habit ids.
 - an `opens` of `number-board` passes the pack check and `bookKindOf` answers the board for it; an `opens` this app does not know passes and opens nothing.
 - the Shapes book keeps its first 8 cards in order with a "not a" card after circle, square and triangle, and the Patterns book is question and answer pairs of AB patterns whose answer is what comes next.
