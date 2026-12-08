@@ -484,7 +484,8 @@ void main() {
   });
 
   test('the Little learner weeks run 1 to 9, a to z, then Sound it out weeks 1 '
-      'to 8 and back to its week 1, each with its letters in its writing tasks, '
+      'to 8 and Early writing weeks 1 to 9, each course looping to its week 1, '
+      'each week with its letters in its writing tasks, '
       '4 tasks a day with tips, week 1 habit ids, books that open and a Heart '
       'clip for every line', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -536,16 +537,28 @@ void main() {
       'sound-it-out-7': ['u', 'e'],
       'sound-it-out-8': <String>[],
     };
+    const earlyWriting = {
+      'early-writing-1': ['m', 's', 't'],
+      'early-writing-2': ['b', 'k', 'f'],
+      'early-writing-3': ['d', 'j', 'n'],
+      'early-writing-4': ['p', 'v', 'l'],
+      'early-writing-5': ['z', 'r', 'x'],
+      'early-writing-6': ['a', 'e', 'i'],
+      'early-writing-7': ['o', 'u', 'g'],
+      'early-writing-8': ['h', 'y', 'q'],
+      'early-writing-9': ['c', 'w'],
+    };
     final habits = [for (final h in sheets['little-learner']!.habits) h.id];
-    final ids = [...weeks.keys, ...soundItOut.keys];
+    final ids = [...weeks.keys, ...soundItOut.keys, ...earlyWriting.keys];
     for (final (i, id) in ids.indexed) {
       final sheet = sheets[id]!;
       expect(sheet.next, switch (id) {
         'little-learner-9' => 'little-learner',
         'sound-it-out-8' => 'sound-it-out-1',
+        'early-writing-9' => 'early-writing-1',
         _ => ids[i + 1],
       }, reason: id);
-      expect(sheet.letters, weeks[id] ?? soundItOut[id]);
+      expect(sheet.letters, weeks[id] ?? soundItOut[id] ?? earlyWriting[id]);
       expect([for (final h in sheet.habits) h.id], habits);
       final writing = [
         for (final d in sheet.days)
@@ -580,7 +593,8 @@ void main() {
       [for (final c in sample.courses) '${c.id} ${c.sheets} ${c.then}'],
       [
         'letter-sounds ${weeks.keys.toList()} sound-it-out',
-        'sound-it-out ${soundItOut.keys.toList()} null',
+        'sound-it-out ${soundItOut.keys.toList()} early-writing',
+        'early-writing ${earlyWriting.keys.toList()} null',
       ],
     );
   });
