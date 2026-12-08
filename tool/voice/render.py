@@ -106,6 +106,9 @@ SPOKEN = {
     "A for apple": "[A](/ˈA/) for apple",
     "A for ant": "[A](/ˈA/) for ant",
     "A. Round like c, up, down.": "[A](/ˈA/). Round like c, up, down.",
+    "Watch a": "Watch [a](/ˈA/)",
+    "Open 'How to write it'. Make a big in the air.": "Open 'How to write it'. Make [a](/ˈA/) big in the air.",
+    "Write a, e and i from memory, then cat": "Write [a](/ˈA/), e and i from memory, then cat",
     # Sound it out cards: each sound, then the word.
     "aaa... t. at.": "[aaa](/æːː/)... [t](/t/). at.",
     "sss... aaa... t. sat.": "[sss](/sːː/)... [aaa](/æːː/)... [t](/t/). sat.",
